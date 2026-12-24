@@ -4,110 +4,303 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Get Your Map | Scientific Maps & GIS Data</title>
-<meta name="description" content="Explore and purchase scientific maps and GIS datasets for your area of interest.">
+
+<meta name="description" content="Explore scientific maps, geological maps, geomorphological maps and downloadable GIS datasets.">
+
+<meta name="theme-color" content="#050b14">
+
+<!-- External libraries -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/globe.gl"></script>
+
 <style>
 :root {
-  --bg: #080d14;
-  --panel: #111b29;
-  --panel2: #172436;
-  --text: #edf4fc;
-  --muted: #9aacc0;
-  --accent: #54b8dc;
-  --line: #26394d;
+  --bg: #050b14;
+  --panel: #101c2b;
+  --panel2: #16263a;
+  --text: #edf5ff;
+  --muted: #9aadc2;
+  --accent: #55c8ed;
+  --accent2: #168bb8;
+  --line: #243b51;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
   font-family: Inter, Arial, sans-serif;
   line-height: 1.6;
 }
-a { color: inherit; text-decoration: none; }
-button, input, select { font: inherit; }
-button { cursor: pointer; }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* =========================
+   HERO AND HEADER
+========================= */
 
 .hero {
-  min-height: 650px;
+  min-height: 700px;
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(90deg, rgba(5,11,20,.96), rgba(5,11,20,.65), rgba(5,11,20,.3)),
-    linear-gradient(0deg, var(--bg), transparent 35%),
-    url("https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?auto=format&fit=crop&w=2200&q=90")
-    center 45% / cover;
+    radial-gradient(ellipse at 75% 45%, rgba(0,145,205,.19), transparent 42%),
+    radial-gradient(ellipse at 15% 20%, rgba(22,65,110,.22), transparent 45%),
+    linear-gradient(135deg, #030811 0%, #081525 55%, #06101c 100%);
 }
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .13;
+  background-image:
+    linear-gradient(rgba(90,180,220,.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90,180,220,.18) 1px, transparent 1px);
+  background-size: 55px 55px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+
 header {
-  max-width: 1250px;
+  position: relative;
+  z-index: 10;
+  max-width: 1350px;
   margin: auto;
-  padding: 22px 28px;
+  padding: 22px 30px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  border-bottom: 1px solid rgba(255,255,255,.12);
+  border-bottom: 1px solid rgba(255,255,255,.10);
 }
+
 .logo {
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: 1px;
+  font-size: 24px;
+  font-weight: 850;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
 }
-.logo span { color: var(--accent); }
-nav { display: flex; gap: 27px; align-items: center; }
-nav a { color: #d2dfed; font-size: 14px; }
-nav a:hover { color: var(--accent); }
-.menu-btn { display: none; }
+
+.logo span {
+  color: var(--accent);
+}
+
+nav {
+  display: flex;
+  gap: 30px;
+  align-items: center;
+}
+
+nav a {
+  color: #d0dfed;
+  font-size: 14px;
+  transition: .2s;
+}
+
+nav a:hover {
+  color: var(--accent);
+}
+
+.menu-btn {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 5px;
+}
+
+.hero-layout {
+  position: relative;
+  z-index: 2;
+  max-width: 1350px;
+  margin: auto;
+  min-height: 610px;
+  padding: 65px 30px 80px;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 20px;
+}
 
 .hero-content {
-  max-width: 1250px;
-  margin: auto;
-  padding: 120px 28px 100px;
+  max-width: 620px;
 }
+
 .eyebrow {
-  color: #78d2f3;
+  color: #77d8f8;
   letter-spacing: 3px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
 }
-h1 {
-  font-size: clamp(42px, 6vw, 76px);
+
+.hero h1 {
+  font-size: clamp(42px, 5.2vw, 72px);
   line-height: 1.08;
-  max-width: 750px;
-  margin: 20px 0;
-  letter-spacing: -2px;
+  margin: 22px 0;
+  letter-spacing: -2.5px;
 }
-h1 span { color: #65c8ec; }
-.hero-content p {
-  max-width: 590px;
-  color: #c1d0df;
-  font-size: 17px;
+
+.hero h1 span {
+  color: var(--accent);
 }
-.actions { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
+
+.hero-content > p {
+  max-width: 550px;
+  color: #b6c9dc;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.actions {
+  display: flex;
+  gap: 13px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
 .btn {
   display: inline-block;
   border: 1px solid var(--accent);
   padding: 12px 22px;
   border-radius: 5px;
   background: var(--accent);
-  color: #07121d;
-  font-weight: 700;
+  color: #06121d;
+  font-weight: 800;
+  font-size: 14px;
+  transition: .2s;
 }
+
 .btn.secondary {
   color: white;
-  background: rgba(10,20,32,.45);
+  background: rgba(10,20,32,.55);
 }
-.btn:hover { filter: brightness(1.12); }
 
-.container { max-width: 1250px; margin: auto; padding: 75px 28px; }
-.section-heading { margin-bottom: 30px; }
-.section-heading h2 { font-size: 32px; margin-bottom: 7px; }
-.section-heading p { color: var(--muted); }
+.btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+/* =========================
+   INTERACTIVE GLOBE
+========================= */
+
+.globe-area {
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.globe-frame {
+  position: relative;
+  width: 100%;
+  max-width: 590px;
+  aspect-ratio: 1 / 1;
+}
+
+#globeViz {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+#globeViz:active {
+  cursor: grabbing;
+}
+
+.globe-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  width: 90%;
+  text-align: center;
+  color: #7ccce9;
+  font-size: 10px;
+  letter-spacing: 2px;
+  pointer-events: none;
+  text-shadow: 0 0 10px #000;
+}
+
+.globe-status {
+  color: #80b9d1;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-align: center;
+  margin-top: -15px;
+}
+
+.globe-status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #42e4ad;
+  margin-right: 9px;
+  box-shadow: 0 0 10px #42e4ad;
+}
+
+/* =========================
+   GENERAL SECTIONS
+========================= */
+
+.container {
+  max-width: 1300px;
+  margin: auto;
+  padding: 80px 30px;
+}
+
+.section-heading {
+  margin-bottom: 32px;
+}
+
+.section-heading h2 {
+  font-size: 32px;
+  margin: 8px 0;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* =========================
+   CATEGORIES
+========================= */
+
 .category-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 17px;
+  gap: 18px;
 }
+
 .category {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -115,30 +308,62 @@ h1 span { color: #65c8ec; }
   overflow: hidden;
   transition: .25s;
 }
+
 .category:hover {
   transform: translateY(-5px);
   border-color: var(--accent);
+  box-shadow: 0 10px 30px rgba(0,145,205,.10);
 }
+
 .category img {
   width: 100%;
-  height: 155px;
+  height: 165px;
   object-fit: cover;
   display: block;
   filter: brightness(.82);
+  transition: .3s;
 }
-.category-info { padding: 17px; }
-.category h3 { font-size: 17px; margin-bottom: 5px; }
-.category p { color: var(--muted); font-size: 13px; }
 
-.catalogue { background: #0c1420; }
+.category:hover img {
+  filter: brightness(1);
+}
+
+.category-info {
+  padding: 18px;
+}
+
+.category h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.category p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* =========================
+   CATALOGUE
+========================= */
+
+.catalogue {
+  background: #091320;
+  border-top: 1px solid rgba(255,255,255,.04);
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+
 .filters {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 25px;
+  margin-bottom: 28px;
 }
-.filters input, .filters select, .request-form input,
-.request-form select, .request-form textarea {
+
+.filters input,
+.filters select,
+.request-form input,
+.request-form select,
+.request-form textarea {
   background: var(--panel2);
   color: white;
   border: 1px solid var(--line);
@@ -147,124 +372,337 @@ h1 span { color: #65c8ec; }
   min-width: 180px;
   outline: none;
 }
-.filters input { flex: 1; }
-.filters select option, select option { background: #172436; }
+
+.filters input:focus,
+.filters select:focus,
+.request-form input:focus,
+.request-form select:focus,
+.request-form textarea:focus {
+  border-color: var(--accent);
+}
+
+.filters input {
+  flex: 1;
+}
+
+.filters select option,
+select option {
+  background: #172436;
+}
+
 .product-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: 22px;
 }
+
 .product {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 9px;
   overflow: hidden;
+  transition: .25s;
 }
+
+.product:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
 .product img {
   width: 100%;
-  height: 210px;
+  height: 220px;
   object-fit: cover;
   display: block;
+  background: #142336;
 }
-.product-info { padding: 19px; }
+
+.product-info {
+  padding: 19px;
+}
+
 .tag {
   display: inline-block;
   background: #19384b;
   color: #8edcff;
   padding: 4px 9px;
-  font-size: 11px;
+  font-size: 10px;
   border-radius: 3px;
   margin-bottom: 10px;
+  letter-spacing: .5px;
 }
-.product h3 { font-size: 18px; margin-bottom: 6px; }
-.product p { font-size: 13px; color: var(--muted); }
+
+.product h3 {
+  font-size: 17px;
+  margin-bottom: 7px;
+}
+
+.product p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .product-bottom {
   border-top: 1px solid var(--line);
   margin-top: 16px;
-  padding-top: 13px;
+  padding-top: 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
 }
-.price { font-size: 14px; font-weight: 700; color: #8edcff; }
+
+.price {
+  font-size: 13px;
+  font-weight: 800;
+  color: #8edcff;
+}
+
 .small-btn {
   background: transparent;
   border: 1px solid var(--accent);
   color: var(--accent);
   border-radius: 4px;
-  padding: 7px 11px;
+  padding: 7px 12px;
   font-size: 12px;
+  white-space: nowrap;
+  transition: .2s;
 }
-.empty { color: var(--muted); padding: 25px 0; }
+
+.small-btn:hover {
+  background: var(--accent);
+  color: #06121d;
+}
+
+.empty,
+.loading-message,
+.error-message {
+  color: var(--muted);
+  padding: 25px 0;
+  font-size: 14px;
+}
+
+.error-message {
+  color: #ffadad;
+}
+
+/* =========================
+   CUSTOM MAP REQUEST
+========================= */
 
 .request-section {
-  background: linear-gradient(135deg, #10243a, #0b1523);
+  background:
+    radial-gradient(ellipse at 10% 50%, rgba(20,100,150,.15), transparent 50%),
+    linear-gradient(135deg, #10243a, #0b1523);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
+
 .request-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 55px;
+  gap: 60px;
   align-items: center;
 }
-.request-layout p { color: var(--muted); margin-top: 12px; }
-.request-form { display: grid; gap: 12px; }
-.request-form textarea { min-height: 110px; resize: vertical; }
-.request-form input, .request-form select,
-.request-form textarea { width: 100%; }
+
+.request-layout h2 {
+  font-size: 34px;
+  line-height: 1.25;
+  margin-top: 12px;
+}
+
+.request-layout p {
+  color: var(--muted);
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.request-form {
+  display: grid;
+  gap: 12px;
+}
+
+.request-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.request-form input,
+.request-form select,
+.request-form textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================
+   FOOTER
+========================= */
 
 footer {
-  padding: 35px 28px;
+  padding: 40px 25px;
   text-align: center;
   color: var(--muted);
   font-size: 13px;
+  background: #040910;
 }
-footer strong { color: var(--text); }
 
-@media(max-width: 850px) {
-  .category-grid { grid-template-columns: repeat(2, 1fr); }
-  .product-grid { grid-template-columns: repeat(2, 1fr); }
-  .request-layout { grid-template-columns: 1fr; }
+footer strong {
+  color: var(--text);
+  font-size: 17px;
+  letter-spacing: 1px;
 }
-@media(max-width: 600px) {
-  header { padding: 18px; }
+
+footer .footer-accent {
+  color: var(--accent);
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media(max-width: 950px) {
+  .hero-layout {
+    grid-template-columns: 1fr 1fr;
+    padding-top: 55px;
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 5vw, 58px);
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width: 650px) {
+  header {
+    padding: 17px 20px;
+  }
+
+  .logo {
+    font-size: 20px;
+  }
+
   .menu-btn {
     display: block;
-    background: transparent;
-    border: 1px solid var(--line);
-    color: white;
-    padding: 7px 11px;
   }
+
   nav {
     display: none;
     position: absolute;
-    top: 70px;
+    top: 68px;
     left: 0;
     right: 0;
     background: #101b2a;
-    padding: 20px;
+    padding: 22px;
     flex-direction: column;
-    z-index: 5;
+    z-index: 20;
+    border-bottom: 1px solid var(--line);
   }
-  nav.open { display: flex; }
-  .hero { min-height: 590px; }
-  .hero-content { padding: 100px 22px 80px; }
-  .container { padding: 55px 20px; }
-  .category-grid, .product-grid { grid-template-columns: 1fr; }
-  .filters { flex-direction: column; }
-  .filters input, .filters select { width: 100%; }
-  h1 { letter-spacing: -1px; }
+
+  nav.open {
+    display: flex;
+  }
+
+  .hero {
+    min-height: auto;
+  }
+
+  .hero-layout {
+    grid-template-columns: 1fr;
+    padding: 65px 22px 55px;
+    gap: 10px;
+  }
+
+  .hero-content {
+    text-align: center;
+    margin: auto;
+  }
+
+  .hero h1 {
+    font-size: 43px;
+    letter-spacing: -1.5px;
+  }
+
+  .hero-content > p {
+    font-size: 14px;
+    margin: auto;
+  }
+
+  .actions {
+    justify-content: center;
+  }
+
+  .globe-frame {
+    max-width: 430px;
+  }
+
+  .globe-status {
+    margin-top: -8px;
+  }
+
+  .container {
+    padding: 58px 20px;
+  }
+
+  .category-grid,
+  .product-grid,
+  .request-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .filters input,
+  .filters select {
+    width: 100%;
+  }
+
+  .request-layout {
+    gap: 30px;
+  }
+
+  .request-layout h2 {
+    font-size: 29px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+  }
 }
 </style>
 </head>
 
 <body>
+
+<!-- =========================
+     HERO
+========================= -->
+
 <section class="hero" id="home">
+
   <header>
-    <a class="logo" href="#home">GET YOUR <span>MAP.</span></a>
-    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    <a class="logo" href="#home">
+      GET YOUR <span>MAP.</span>
+    </a>
+
+    <button class="menu-btn" onclick="toggleMenu()" aria-label="Open navigation">
+      ☰
+    </button>
+
     <nav id="navigation">
       <a href="#home">Home</a>
       <a href="#categories">Map Categories</a>
@@ -273,143 +711,227 @@ footer strong { color: var(--text); }
     </nav>
   </header>
 
-  <div class="hero-content">
-    <div class="eyebrow">SCIENTIFIC MAPPING • GIS • GEOSPATIAL DATA</div>
-    <h1>Understand the Earth.<br><span>Explore Every Layer.</span></h1>
-    <p>
-      Discover scientific maps and geospatial datasets.
-      Find the right map for your area of interest, research
-      or professional project.
-    </p>
-    <div class="actions">
-      <a class="btn" href="#explore">Explore Maps ↗</a>
-      <a class="btn secondary" href="#request">Request a Custom Map</a>
+  <div class="hero-layout">
+
+    <div class="hero-content">
+      <div class="eyebrow">
+        SCIENTIFIC MAPPING • GIS • GEOSPATIAL DATA
+      </div>
+
+      <h1>
+        Understand the Earth.<br>
+        <span>Explore Every Layer.</span>
+      </h1>
+
+      <p>
+        Discover scientific maps and geospatial datasets.
+        Find the right map for your area of interest, research
+        or professional project.
+      </p>
+
+      <div class="actions">
+        <a class="btn" href="#explore">Explore Maps ↗</a>
+        <a class="btn secondary" href="#request">Request a Custom Map</a>
+      </div>
     </div>
+
+    <div class="globe-area">
+      <div class="globe-frame">
+        <div id="globeViz" aria-label="Interactive three-dimensional Earth globe"></div>
+        <div class="globe-caption">
+          EARTH • 20.5937° N • 78.9629° E
+        </div>
+      </div>
+
+      <div class="globe-status">
+        INTERACTIVE EARTH MODEL
+      </div>
+    </div>
+
   </div>
 </section>
 
+<!-- =========================
+     CATEGORIES
+========================= -->
+
 <section class="container" id="categories">
+
   <div class="section-heading">
     <div class="eyebrow">OUR COLLECTION</div>
     <h2>Explore Map Categories</h2>
-    <p>Scientific maps for different geological and geospatial applications.</p>
+    <p>
+      Scientific maps for different geological and geospatial applications.
+    </p>
   </div>
 
   <div class="category-grid">
+
     <article class="category">
       <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700" alt="Geological terrain">
-      <div class="category-info"><h3>Geological Maps</h3><p>Rock types, lithology, faults and geological formations.</p></div>
+      <div class="category-info">
+        <h3>Geological Maps</h3>
+        <p>Rock types, lithology, faults and geological formations.</p>
+      </div>
     </article>
+
     <article class="category">
       <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700" alt="Landforms">
-      <div class="category-info"><h3>Geomorphological Maps</h3><p>Landforms, surface features and geomorphic processes.</p></div>
+      <div class="category-info">
+        <h3>Geomorphological Maps</h3>
+        <p>Landforms, surface features and geomorphic processes.</p>
+      </div>
     </article>
+
     <article class="category">
       <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700" alt="Topography">
-      <div class="category-info"><h3>Topographical Maps</h3><p>Terrain, elevation and topographic features.</p></div>
+      <div class="category-info">
+        <h3>Topographical Maps</h3>
+        <p>Terrain, elevation and topographic features.</p>
+      </div>
     </article>
+
     <article class="category">
       <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=700" alt="Contour landscape">
-      <div class="category-info"><h3>Contour Maps</h3><p>Elevation contours and height information.</p></div>
+      <div class="category-info">
+        <h3>Contour Maps</h3>
+        <p>Elevation contours and height information.</p>
+      </div>
     </article>
+
     <article class="category">
       <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=700" alt="Land cover">
-      <div class="category-info"><h3>LULC Maps</h3><p>Land use and land cover classification.</p></div>
+      <div class="category-info">
+        <h3>LULC Maps</h3>
+        <p>Land use and land cover classification.</p>
+      </div>
     </article>
+
     <article class="category">
       <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?w=700" alt="Earth surface">
-      <div class="category-info"><h3>Seismotectonic Maps</h3><p>Earthquake distribution and tectonic structures.</p></div>
+      <div class="category-info">
+        <h3>Seismotectonic Maps</h3>
+        <p>Earthquake distribution and tectonic structures.</p>
+      </div>
     </article>
+
     <article class="category">
       <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=700" alt="Earth science">
-      <div class="category-info"><h3>Tectonic Maps</h3><p>Faults, folds and regional structural features.</p></div>
+      <div class="category-info">
+        <h3>Tectonic Maps</h3>
+        <p>Faults, folds and regional structural features.</p>
+      </div>
     </article>
+
     <article class="category">
       <img src="https://images.unsplash.com/photo-1511497584788-876760111969?w=700" alt="Satellite landscape">
-      <div class="category-info"><h3>Lineament Maps</h3><p>Structural lineaments and their spatial patterns.</p></div>
+      <div class="category-info">
+        <h3>Lineament Maps</h3>
+        <p>Structural lineaments and their spatial patterns.</p>
+      </div>
     </article>
+
   </div>
 </section>
 
+<!-- =========================
+     LIVE SUPABASE CATALOGUE
+========================= -->
+
 <section class="catalogue" id="explore">
+
   <div class="container">
+
     <div class="section-heading">
       <div class="eyebrow">MAP MARKETPLACE</div>
       <h2>Explore Available Maps</h2>
-      <p>Browse sample listings. Actual products and prices will be added as the catalogue develops.</p>
+      <p>
+        Discover published scientific maps and downloadable GIS datasets.
+      </p>
     </div>
 
     <div class="filters">
-      <input type="search" id="search" placeholder="Search map or area..." oninput="filterMaps()">
+
+      <input
+        type="search"
+        id="search"
+        placeholder="Search map or area..."
+        oninput="filterMaps()"
+      >
+
       <select id="categoryFilter" onchange="filterMaps()">
         <option value="">All map categories</option>
-        <option>Geological</option>
-        <option>Geomorphological</option>
-        <option>Topographical</option>
-        <option>Contour</option>
-        <option>LULC</option>
-        <option>Seismotectonic</option>
-        <option>Tectonic</option>
-        <option>Lineament</option>
+        <option value="Geological">Geological</option>
+        <option value="Geomorphological">Geomorphological</option>
+        <option value="Topographical">Topographical</option>
+        <option value="Contour">Contour</option>
+        <option value="LULC">LULC</option>
+        <option value="Seismotectonic">Seismotectonic</option>
+        <option value="Tectonic">Tectonic</option>
+        <option value="Lineament">Lineament</option>
       </select>
+
       <select id="formatFilter" onchange="filterMaps()">
         <option value="">All formats</option>
-        <option>PDF</option>
-        <option>GIS</option>
-        <option>PDF + GIS</option>
+        <option value="PDF">PDF</option>
+        <option value="GIS">GIS</option>
+        <option value="PDF + GIS">PDF + GIS</option>
       </select>
+
     </div>
 
     <div class="product-grid" id="productGrid">
-      <article class="product" data-category="Geological" data-format="PDF GIS PDF + GIS" data-search="geological map sample gujarat">
-        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900" alt="Geological map preview">
-        <div class="product-info">
-          <span class="tag">GEOLOGICAL MAP</span>
-          <h3>Geological Map – Sample Listing</h3>
-          <p>Area: To be specified | PDF and GIS formats planned.</p>
-          <div class="product-bottom"><span class="price">Pricing to be confirmed</span><button class="small-btn" onclick="requestMap('Geological Map')">Enquire</button></div>
-        </div>
-      </article>
-
-      <article class="product" data-category="Geomorphological" data-format="PDF GIS PDF + GIS" data-search="geomorphological map sample landforms">
-        <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900" alt="Geomorphology map preview">
-        <div class="product-info">
-          <span class="tag">GEOMORPHOLOGICAL MAP</span>
-          <h3>Geomorphological Map – Sample Listing</h3>
-          <p>Area: To be specified | PDF and GIS formats planned.</p>
-          <div class="product-bottom"><span class="price">Pricing to be confirmed</span><button class="small-btn" onclick="requestMap('Geomorphological Map')">Enquire</button></div>
-        </div>
-      </article>
-
-      <article class="product" data-category="LULC" data-format="PDF GIS PDF + GIS" data-search="lulc land use land cover sample">
-        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900" alt="LULC map preview">
-        <div class="product-info">
-          <span class="tag">LULC MAP</span>
-          <h3>Land Use / Land Cover – Sample Listing</h3>
-          <p>Area: To be specified | PDF and GIS formats planned.</p>
-          <div class="product-bottom"><span class="price">Pricing to be confirmed</span><button class="small-btn" onclick="requestMap('LULC Map')">Enquire</button></div>
-        </div>
-      </article>
+      <p class="loading-message">Loading published maps...</p>
     </div>
-    <p class="empty" id="noResults" hidden>No matching maps found.</p>
+
+    <p class="empty" id="noResults" hidden>
+      No matching maps found.
+    </p>
+
+    <p class="error-message" id="catalogueError" hidden>
+      Unable to load maps. Please try again later.
+    </p>
+
   </div>
 </section>
 
+<!-- =========================
+     CUSTOM MAP REQUEST
+========================= -->
+
 <section class="request-section" id="request">
+
   <div class="container request-layout">
+
     <div>
       <div class="eyebrow">YOUR AREA • YOUR REQUIREMENT</div>
+
       <h2>Need a Map for a Specific Area?</h2>
+
       <p>
         Tell us your area of interest and the type of scientific map
         or GIS dataset you need. We can discuss a custom mapping
         requirement and provide a quotation.
       </p>
     </div>
+
     <form class="request-form" onsubmit="sendRequest(event)">
+
       <input id="customerName" placeholder="Your name" required>
-      <input id="customerEmail" type="email" placeholder="Email address" required>
-      <input id="area" placeholder="Area of interest (district, state, coordinates)" required>
+
+      <input
+        id="customerEmail"
+        type="email"
+        placeholder="Email address"
+        required
+      >
+
+      <input
+        id="area"
+        placeholder="Area of interest (district, state, coordinates)"
+        required
+      >
+
       <select id="mapType" required>
         <option value="">Select map category</option>
         <option>Geological Map</option>
@@ -422,55 +944,395 @@ footer strong { color: var(--text); }
         <option>Lineament Map</option>
         <option>Other / Custom GIS Map</option>
       </select>
+
       <select id="output" required>
         <option value="">Required product</option>
         <option>PDF Map</option>
         <option>GIS Dataset</option>
         <option>PDF + GIS Dataset</option>
       </select>
-      <textarea id="details" placeholder="Describe your requirements, scale, resolution or other details"></textarea>
-      <button class="btn" type="submit">Prepare Enquiry ↗</button>
+
+      <textarea
+        id="details"
+        placeholder="Describe your requirements, scale, resolution or other details"
+      ></textarea>
+
+      <button class="btn" type="submit">
+        Prepare Enquiry ↗
+      </button>
+
     </form>
   </div>
 </section>
 
+<!-- =========================
+     FOOTER
+========================= -->
+
 <footer>
-  <strong>GET YOUR MAP</strong><br>
-  Scientific Maps • GIS Datasets • Geospatial Solutions<br><br>
+  <strong>GET YOUR <span class="footer-accent">MAP.</span></strong>
+  <br>
+  Scientific Maps • GIS Datasets • Geospatial Solutions
+  <br><br>
   © <span id="year"></span> Get Your Map. All rights reserved.
 </footer>
 
 <script>
-function toggleMenu() {
-  document.getElementById("navigation").classList.toggle("open");
+/* =====================================
+   SUPABASE CONFIGURATION
+===================================== */
+
+const SUPABASE_URL = "https://oginkopyvcuptgozdyug.supabase.co";
+
+const SUPABASE_ANON_KEY = "sb_publishable_IfhOcbQAh90OENNldtrZ-A_1dggeI_W";
+
+let supabaseClient = null;
+let allProducts = [];
+
+/* =====================================
+   INITIALIZE SUPABASE
+===================================== */
+
+function initializeSupabase() {
+
+  if (!window.supabase || !window.supabase.createClient) {
+    throw new Error("Supabase library could not be loaded.");
+  }
+
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
 }
 
+/* =====================================
+   LOAD PUBLISHED PRODUCTS
+===================================== */
+
+async function loadProducts() {
+
+  const grid = document.getElementById("productGrid");
+  const error = document.getElementById("catalogueError");
+
+  grid.innerHTML = '<p class="loading-message">Loading published maps...</p>';
+  error.hidden = true;
+
+  try {
+
+    if (!supabaseClient) {
+      initializeSupabase();
+    }
+
+    const { data, error: dbError } = await supabaseClient
+      .from("products")
+      .select("*")
+      .eq("status", "published")
+      .order("created_at", { ascending: false });
+
+    if (dbError) {
+      throw dbError;
+    }
+
+    allProducts = data || [];
+
+    renderProducts(allProducts);
+
+  } catch (err) {
+
+    console.error("Product loading error:", err);
+
+    grid.innerHTML = "";
+
+    error.hidden = false;
+    error.textContent =
+      "Unable to load published maps. Please check the connection and try again.";
+
+  }
+}
+
+/* =====================================
+   SAFE HTML OUTPUT
+===================================== */
+
+function escapeHTML(value) {
+
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    };
+
+    return entities[char];
+
+  });
+}
+
+/* =====================================
+   PRODUCT IMAGE URL
+===================================== */
+
+function getPreviewURL(path) {
+
+  if (!path) {
+    return "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900";
+  }
+
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  const { data } = supabaseClient
+    .storage
+    .from("map-previews")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+/* =====================================
+   PRODUCT FORMAT
+===================================== */
+
+function getProductFormat(product) {
+
+  const hasPDF = Boolean(product.pdf_file_path);
+  const hasGIS = Boolean(product.gis_file_path);
+
+  if (hasPDF && hasGIS) return "PDF + GIS";
+  if (hasPDF) return "PDF";
+  if (hasGIS) return "GIS";
+
+  return "Format not specified";
+}
+
+/* =====================================
+   PRODUCT PRICE
+===================================== */
+
+function formatPrice(value) {
+
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) {
+    return null;
+  }
+
+  return "₹" + number.toLocaleString("en-IN");
+}
+
+function getProductPrice(product) {
+
+  const format = getProductFormat(product);
+
+  if (format === "PDF" && product.pdf_price != null) {
+    return formatPrice(product.pdf_price);
+  }
+
+  if (format === "GIS" && product.gis_price != null) {
+    return formatPrice(product.gis_price);
+  }
+
+  if (format === "PDF + GIS" && product.bundle_price != null) {
+    return formatPrice(product.bundle_price);
+  }
+
+  return "Price on request";
+}
+
+/* =====================================
+   RENDER PRODUCT CARDS
+===================================== */
+
+function renderProducts(products) {
+
+  const grid = document.getElementById("productGrid");
+  const noResults = document.getElementById("noResults");
+
+  grid.innerHTML = "";
+
+  noResults.hidden = products.length !== 0;
+
+  if (products.length === 0) {
+
+    grid.innerHTML =
+      '<p class="empty">No published maps are available yet. Please check again soon.</p>';
+
+    return;
+  }
+
+  products.forEach(product => {
+
+    const title = escapeHTML(product.title || "Untitled Map");
+    const category = escapeHTML(product.category || "Scientific Map");
+
+    const areaParts = [
+      product.area,
+      product.district,
+      product.state
+    ].filter(Boolean);
+
+    const areaText = escapeHTML(
+      areaParts.length ? areaParts.join(", ") : "Area not specified"
+    );
+
+    const description = escapeHTML(
+      product.description || "Scientific map and geospatial dataset."
+    );
+
+    const imageURL = escapeHTML(
+      getPreviewURL(product.preview_image_url)
+    );
+
+    const format = getProductFormat(product);
+    const price = escapeHTML(getProductPrice(product));
+
+    const productID = encodeURIComponent(product.id);
+
+    const card = document.createElement("article");
+
+    card.className = "product";
+
+    card.dataset.category = product.category || "";
+    card.dataset.format = format;
+    card.dataset.search = [
+      product.title,
+      product.category,
+      product.area,
+      product.district,
+      product.state,
+      product.description
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    card.innerHTML = `
+      <img
+        src="${imageURL}"
+        alt="${title}"
+        loading="lazy"
+        onerror="this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900'"
+      >
+
+      <div class="product-info">
+
+        <span class="tag">${category.toUpperCase()}</span>
+
+        <h3>${title}</h3>
+
+        <p><strong>Area:</strong> ${areaText}</p>
+
+        <p>${description}</p>
+
+        <p><strong>Format:</strong> ${escapeHTML(format)}</p>
+
+        <div class="product-bottom">
+
+          <span class="price">${price}</span>
+
+          <a
+            class="small-btn"
+            href="product.html?id=${productID}"
+          >
+            View Details ↗
+          </a>
+
+        </div>
+
+      </div>
+    `;
+
+    grid.appendChild(card);
+
+  });
+
+  filterMaps();
+}
+
+/* =====================================
+   SEARCH AND FILTER
+===================================== */
+
 function filterMaps() {
-  const search = document.getElementById("search").value.toLowerCase();
+
+  const search = document
+    .getElementById("search")
+    .value
+    .toLowerCase()
+    .trim();
+
   const category = document.getElementById("categoryFilter").value;
   const format = document.getElementById("formatFilter").value;
-  const cards = document.querySelectorAll(".product");
+
+  const cards = document.querySelectorAll("#productGrid .product");
+
   let visible = 0;
 
   cards.forEach(card => {
-    const matchesSearch = card.dataset.search.includes(search) ||
-      card.textContent.toLowerCase().includes(search);
-    const matchesCategory = !category || card.dataset.category === category;
-    const matchesFormat = !format || card.dataset.format.includes(format);
-    const show = matchesSearch && matchesCategory && matchesFormat;
+
+    const matchesSearch =
+      !search || card.dataset.search.includes(search);
+
+    const matchesCategory =
+      !category || card.dataset.category === category;
+
+    const matchesFormat =
+      !format || card.dataset.format === format;
+
+    const show =
+      matchesSearch && matchesCategory && matchesFormat;
+
     card.style.display = show ? "" : "none";
+
     if (show) visible++;
+
   });
 
-  document.getElementById("noResults").hidden = visible !== 0;
+  document.getElementById("noResults").hidden =
+    visible !== 0 || cards.length === 0;
 }
 
+/* =====================================
+   NAVIGATION
+===================================== */
+
+function toggleMenu() {
+
+  document
+    .getElementById("navigation")
+    .classList.toggle("open");
+
+}
+
+document.querySelectorAll("#navigation a").forEach(link => {
+
+  link.addEventListener("click", () => {
+    document.getElementById("navigation").classList.remove("open");
+  });
+
+});
+
+/* =====================================
+   CUSTOM MAP ENQUIRY
+===================================== */
+
 function requestMap(type) {
+
   document.getElementById("mapType").value = type;
-  document.getElementById("request").scrollIntoView({behavior:"smooth"});
+
+  document.getElementById("request").scrollIntoView({
+    behavior: "smooth"
+  });
+
 }
 
 function sendRequest(event) {
+
   event.preventDefault();
 
   const name = document.getElementById("customerName").value;
@@ -480,19 +1342,133 @@ function sendRequest(event) {
   const output = document.getElementById("output").value;
   const details = document.getElementById("details").value;
 
-  const subject = encodeURIComponent("Custom Map Enquiry - " + type);
-  const body = encodeURIComponent(
-    "Name: " + name + "\nEmail: " + email +
-    "\nArea: " + area + "\nMap: " + type +
-    "\nRequired product: " + output + "\nDetails: " + details
+  const subject = encodeURIComponent(
+    "Custom Map Enquiry - " + type
   );
 
-  // Replace this address with your business email before launch.
+  const body = encodeURIComponent(
+    "Name: " + name +
+    "\nEmail: " + email +
+    "\nArea: " + area +
+    "\nMap: " + type +
+    "\nRequired product: " + output +
+    "\nDetails: " + details
+  );
+
+  const businessEmail = "YOUR-EMAIL@example.com";
+
+  if (businessEmail === "YOUR-EMAIL@example.com") {
+
+    alert(
+      "The enquiry form is not configured yet. The website owner needs to add a business email address."
+    );
+
+    return;
+  }
+
   window.location.href =
-    "mailto:YOUR-EMAIL@example.com?subject=" + subject + "&body=" + body;
+    "mailto:" + businessEmail +
+    "?subject=" + subject +
+    "&body=" + body;
+
 }
 
-document.getElementById("year").textContent = new Date().getFullYear();
+/* =====================================
+   INTERACTIVE 3D EARTH
+===================================== */
+
+function initializeGlobe() {
+
+  const globeElement = document.getElementById("globeViz");
+
+  if (!globeElement || typeof Globe !== "function") {
+    console.warn("Globe library could not be loaded.");
+    return;
+  }
+
+  try {
+
+    const globe = Globe()(globeElement)
+
+      .globeImageUrl(
+        "https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
+      )
+
+      .bumpImageUrl(
+        "https://unpkg.com/three-globe/example/img/earth-topology.png"
+      )
+
+      .backgroundColor("rgba(0,0,0,0)")
+
+      .showAtmosphere(true)
+
+      .atmosphereColor("#48bde8")
+
+      .atmosphereAltitude(0.19)
+
+      .width(globeElement.clientWidth)
+
+      .height(globeElement.clientHeight);
+
+    globe.pointOfView(
+      {
+        lat: 20.5937,
+        lng: 78.9629,
+        altitude: 2.1
+      },
+      1500
+    );
+
+    const controls = globe.controls();
+
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.35;
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 130;
+    controls.maxDistance = 450;
+
+    if (window.matchMedia("(max-width: 650px)").matches) {
+      controls.autoRotateSpeed = 0.2;
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      controls.autoRotate = false;
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+
+      const width = globeElement.clientWidth;
+      const height = globeElement.clientHeight;
+
+      if (width > 0 && height > 0) {
+        globe.width(width);
+        globe.height(height);
+      }
+
+    });
+
+    resizeObserver.observe(globeElement);
+
+  } catch (err) {
+
+    console.error("3D globe error:", err);
+
+  }
+}
+
+/* =====================================
+   START WEBSITE
+===================================== */
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+initializeGlobe();
+
+loadProducts();
+
 </script>
+
 </body>
 </html>
