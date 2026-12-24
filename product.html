@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map Details | Get Your Map</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:#eaf1fa;font-family:Arial,sans-serif}
+header{padding:22px 7%;background:#0d1b2d;border-bottom:1px solid #26384d}
+header a{color:#fff;text-decoration:none;font-size:23px;font-weight:bold}
+main{max-width:1100px;margin:45px auto;padding:0 20px}
+a.back{color:#77baff;text-decoration:none}
+.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:35px;margin-top:25px}
+.preview{background:#101f32;border:1px solid #29405a;border-radius:15px;min-height:320px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.preview img{width:100%;height:auto;display:block}
+.details{background:#101f32;border:1px solid #29405a;border-radius:15px;padding:28px}
+.tag{color:#7fc4ff;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+h1{font-size:30px;margin:12px 0}
+.description{color:#c2cede;line-height:1.7}
+.meta{margin-top:25px;border-top:1px solid #29405a}
+.meta div{padding:12px 0;border-bottom:1px solid #29405a;color:#c5d2e2}
+.meta strong{color:white}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:25px}
+.price{background:#172a40;border-radius:10px;padding:14px;text-align:center}
+.price small{display:block;color:#9eb0c4;margin-bottom:8px}
+.price strong{font-size:19px}
+.note{color:#91a4ba;font-size:13px;margin-top:18px;line-height:1.5}
+.message{text-align:center;padding:70px 20px;color:#c6d4e4}
+@media(max-width:750px){.layout{grid-template-columns:1fr}.prices{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="./">GET YOUR MAP</a></header>
+<main>
+<a class="back" href="./">← Back to Maps</a>
+<div id="content" class="message">Loading map details...</div>
+</main>
+<script>
+const SUPABASE_URL = "https://oginkopyvcuptgozdyug.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IfhOcbQAh90OENNldtrZ-A_1dggeI_W";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const content = document.getElementById("content");
+const productId = new URLSearchParams(window.location.search).get("id");
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function price(value) {
+  return value !== null && value !== undefined
+    ? "₹" + Number(value).toLocaleString("en-IN")
+    : "Not available";
+}
+
+async function loadProduct() {
+  if (!productId) {
+    content.innerHTML = '<h2>Product not specified</h2><p>Please return to the map catalogue.</p>';
+    return;
+  }
+
+  const {data, error} = await db
+    .from("products")
+    .select("*")
+    .eq("id", productId)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error || !data) {
+    content.innerHTML = '<h2>Map not found</h2><p>This product may be unavailable or unpublished.</p>';
+    return;
+  }
+
+  const p = data;
+  document.title = escapeHTML(p.title) + " | Get Your Map";
+
+  content.className = "layout";
+  content.innerHTML = `
+    <section>
+      <div class="preview">
+        ${p.preview_image_url
+          ? `<img src="${escapeHTML(p.preview_image_url)}" alt="${escapeHTML(p.title)}">`
+          : `<p>Map preview not available</p>`}
+      </div>
+    </section>
+
+    <section class="details">
+      <div class="tag">${escapeHTML(p.category)}</div>
+      <h1>${escapeHTML(p.title)}</h1>
+      <p class="description">${escapeHTML(p.description || "No description available.")}</p>
+
+      <div class="meta">
+        <div><strong>Area:</strong> ${escapeHTML(p.area)}</div>
+        <div><strong>State:</strong> ${escapeHTML(p.state || "Not specified")}</div>
+        <div><strong>District:</strong> ${escapeHTML(p.district || "Not specified")}</div>
+        <div><strong>Map Scale:</strong> ${escapeHTML(p.map_scale || "Not specified")}</div>
+        <div><strong>Resolution:</strong> ${escapeHTML(p.resolution || "Not specified")}</div>
+        <div><strong>Coordinate System:</strong> ${escapeHTML(p.coordinate_system || "Not specified")}</div>
+      </div>
+
+      <div class="prices">
+        <div class="price"><small>PDF Map</small><strong>${price(p.pdf_price)}</strong></div>
+        <div class="price"><small>GIS Dataset</small><strong>${price(p.gis_price)}</strong></div>
+        <div class="price"><small>Bundle</small><strong>${price(p.bundle_price)}</strong></div>
+      </div>
+
+      <p class="note">Purchase and secure download options will be activated in the next development stage.</p>
+    </section>
+  `;
+}
+
+loadProduct();
+</script>
+</body>
+</html>
