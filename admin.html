@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Get Your Map</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg: #080d16;
+  --panel: #111b2b;
+  --border: #26364d;
+  --text: #edf3fc;
+  --muted: #9aabc2;
+  --accent: #42b8a5;
+  --danger: #ff7777;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+.container { max-width: 1100px; margin: auto; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+h1 { margin: 0; font-size: 27px; }
+h2 { font-size: 20px; margin-top: 0; }
+p { color: var(--muted); line-height: 1.6; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 22px;
+}
+.login-panel { max-width: 430px; margin: 70px auto; }
+label {
+  display: block;
+  margin: 15px 0 7px;
+  color: var(--muted);
+  font-size: 14px;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0b1422;
+  color: var(--text);
+  font-size: 14px;
+}
+textarea { min-height: 100px; resize: vertical; }
+input[type="file"] { padding: 10px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+button {
+  border: 0;
+  padding: 12px 19px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #061511;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 18px;
+}
+button:disabled { opacity: .55; cursor: wait; }
+.secondary {
+  background: #26364d;
+  color: var(--text);
+}
+.status {
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.success { color: #65d6a9; }
+.error { color: var(--danger); }
+.product {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.product:last-child { border-bottom: 0; }
+.product strong { font-size: 16px; }
+.tag {
+  display: inline-block;
+  background: #26364d;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  margin-left: 7px;
+}
+.hidden { display: none !important; }
+@media(max-width:650px) {
+  body { padding: 15px; }
+  .grid { grid-template-columns: 1fr; }
+  .panel { padding: 17px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <header>
+    <h1>Get Your Map — Admin</h1>
+    <button id="logoutBtn" class="secondary hidden" type="button">
+      Sign Out
+    </button>
+  </header>
+
+  <section id="loginPanel" class="panel login-panel">
+    <h2>Administrator Login</h2>
+    <p>Sign in with your authorized administrator account.</p>
+
+    <form id="loginForm">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" required autocomplete="username">
+
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" required autocomplete="current-password">
+
+      <button id="loginBtn" type="submit">Login</button>
+    </form>
+    <div id="loginMessage" class="status" aria-live="polite"></div>
+  </section>
+
+  <main id="dashboard" class="hidden">
+
+    <section class="panel">
+      <h2>Upload a New Map</h2>
+      <p>
+        Add product information and upload its preview and downloadable files.
+        Keep paid files in the private storage buckets.
+      </p>
+
+      <form id="productForm">
+
+        <div class="grid">
+          <div>
+            <label for="title">Map Title *</label>
+            <input id="title" required maxlength="200"
+              placeholder="Example: Geological Map of Kachchh">
+          </div>
+
+          <div>
+            <label for="category">Category *</label>
+            <select id="category" required>
+              <option value="">Select category</option>
+              <option>Geological</option>
+              <option>Geomorphological</option>
+              <option>Topographical</option>
+              <option>Contour</option>
+              <option>LULC</option>
+              <option>Seismotectonic</option>
+              <option>Tectonic</option>
+              <option>Lineament</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="area">Area / Region *</label>
+            <input id="area" required placeholder="Example: Kachchh District">
+          </div>
+
+          <div>
+            <label for="state">State</label>
+            <input id="state" placeholder="Example: Gujarat">
+          </div>
+
+          <div>
+            <label for="district">District</label>
+            <input id="district" placeholder="Example: Kachchh">
+          </div>
+
+          <div>
+            <label for="mapScale">Map Scale</label>
+            <input id="mapScale" placeholder="Example: 1:50,000">
+          </div>
+
+          <div>
+            <label for="resolution">Resolution</label>
+            <input id="resolution" placeholder="Example: 10 metres">
+          </div>
+
+          <div>
+            <label for="coordinateSystem">Coordinate System</label>
+            <input id="coordinateSystem" placeholder="Example: WGS 84 / UTM Zone 43N">
+          </div>
+
+          <div>
+            <label for="pdfPrice">PDF Price (₹)</label>
+            <input id="pdfPrice" type="number" min="0" step="0.01">
+          </div>
+
+          <div>
+            <label for="gisPrice">GIS Dataset Price (₹)</label>
+            <input id="gisPrice" type="number" min="0" step="0.01">
+          </div>
+
+          <div>
+            <label for="bundlePrice">Combined Package Price (₹)</label>
+            <input id="bundlePrice" type="number" min="0" step="0.01">
+          </div>
+
+          <div>
+            <label for="productStatus">Product Status</label>
+            <select id="productStatus">
+              <option value="draft">Save as Draft</option>
+              <option value="published">Publish Product</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="description">Description</label>
+        <textarea id="description"
+          placeholder="Describe the map, data sources, methodology and included files..."></textarea>
+
+        <label for="previewFile">Preview Image</label>
+        <input id="previewFile" type="file" accept="image/png,image/jpeg,image/webp">
+
+        <label for="pdfFile">PDF Map File</label>
+        <input id="pdfFile" type="file" accept=".pdf,application/pdf">
+
+        <label for="gisFile">GIS Dataset File</label>
+        <input id="gisFile" type="file"
+          accept=".zip,.gpkg,.tif,.tiff,application/zip,application/geopackage+sqlite3,image/tiff,application/octet-stream">
+
+        <button id="saveBtn" type="submit">Save Product</button>
+        <div id="uploadMessage" class="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Your Products</h2>
+      <p>Products and their current publication status.</p>
+      <button id="refreshBtn" class="secondary" type="button">Refresh Products</button>
+      <div id="productsList" style="margin-top:18px;">
+        Loading products...
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://oginkopyvcuptgozdyug.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_IfhOcbQAh90OENNldtrZ-A_1dggeI_W";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const logoutBtn = document.getElementById("logoutBtn");
+
+function showMessage(id, message, type) {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.className = "status " + (type || "");
+}
+
+function showDashboard(isLoggedIn) {
+  loginPanel.classList.toggle("hidden", isLoggedIn);
+  dashboard.classList.toggle("hidden", !isLoggedIn);
+  logoutBtn.classList.toggle("hidden", !isLoggedIn);
+}
+
+function getPrice(id) {
+  const value = document.getElementById(id).value.trim();
+  return value === "" ? null : Number(value);
+}
+
+function makeFilePath(file) {
+  const extension = file.name.includes(".")
+    ? file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "")
+    : "file";
+
+  return crypto.randomUUID() + "." + extension;
+}
+
+async function uploadFile(bucket, file) {
+  if (!file) return null;
+
+  const path = makeFilePath(file);
+
+  const { error } = await db.storage
+    .from(bucket)
+    .upload(path, file, {
+      cacheControl: "3600",
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  return path;
+}
+
+async function checkSession() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    showMessage("loginMessage", error.message, "error");
+    return;
+  }
+
+  showDashboard(!!data.session);
+
+  if (data.session) {
+    await loadProducts();
+  }
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const button = document.getElementById("loginBtn");
+  button.disabled = true;
+  showMessage("loginMessage", "Signing in...", "");
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  button.disabled = false;
+
+  if (error) {
+    showMessage("loginMessage", error.message, "error");
+    return;
+  }
+
+  showMessage("loginMessage", "Login successful.", "success");
+  showDashboard(true);
+  await loadProducts();
+});
+
+logoutBtn.addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  showDashboard(false);
+  showMessage("loginMessage", "You have signed out.", "success");
+});
+
+document.getElementById("productForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const button = document.getElementById("saveBtn");
+  button.disabled = true;
+  showMessage("uploadMessage", "Saving product and uploading files. Please wait...", "");
+
+  const uploadedPaths = [];
+
+  try {
+    const title = document.getElementById("title").value.trim();
+    const category = document.getElementById("category").value;
+    const area = document.getElementById("area").value.trim();
+    const status = document.getElementById("productStatus").value;
+
+    const pdfPrice = getPrice("pdfPrice");
+    const gisPrice = getPrice("gisPrice");
+    const bundlePrice = getPrice("bundlePrice");
+
+    if (status === "published" &&
+        !document.getElementById("previewFile").files.length) {
+      throw new Error("Please upload a preview image before publishing.");
+    }
+
+    if (status === "published" &&
+        pdfPrice === null && gisPrice === null && bundlePrice === null) {
+      throw new Error("Add at least one price before publishing.");
+    }
+
+    const previewFile = document.getElementById("previewFile").files[0];
+    const pdfFile = document.getElementById("pdfFile").files[0];
+    const gisFile = document.getElementById("gisFile").files[0];
+
+    let previewPath = null;
+    let pdfPath = null;
+    let gisPath = null;
+    let previewUrl = null;
+
+    if (previewFile) {
+      previewPath = await uploadFile("map-previews", previewFile);
+      uploadedPaths.push({ bucket: "map-previews", path: previewPath });
+
+      const { data } = db.storage
+        .from("map-previews")
+        .getPublicUrl(previewPath);
+
+      previewUrl = data.publicUrl;
+    }
+
+    if (pdfFile) {
+      pdfPath = await uploadFile("pdf-maps", pdfFile);
+      uploadedPaths.push({ bucket: "pdf-maps", path: pdfPath });
+    }
+
+    if (gisFile) {
+      gisPath = await uploadFile("gis-datasets", gisFile);
+      uploadedPaths.push({ bucket: "gis-datasets", path: gisPath });
+    }
+
+    const product = {
+      title,
+      category,
+      area,
+      state: document.getElementById("state").value.trim() || null,
+      district: document.getElementById("district").value.trim() || null,
+      description: document.getElementById("description").value.trim() || null,
+      map_scale: document.getElementById("mapScale").value.trim() || null,
+      resolution: document.getElementById("resolution").value.trim() || null,
+      coordinate_system: document.getElementById("coordinateSystem").value.trim() || null,
+      preview_image_url: previewUrl,
+      pdf_file_path: pdfPath,
+      gis_file_path: gisPath,
+      pdf_price: pdfPrice,
+      gis_price: gisPrice,
+      bundle_price: bundlePrice,
+      status
+    };
+
+    const { error } = await db
+      .from("products")
+      .insert(product);
+
+    if (error) throw error;
+
+    showMessage("uploadMessage", "Product saved successfully!", "success");
+    document.getElementById("productForm").reset();
+
+    await loadProducts();
+
+  } catch (error) {
+    // Remove files uploaded during this attempt if the database save failed.
+    if (uploadedPaths.length) {
+      await Promise.all(
+        uploadedPaths.map(item =>
+          db.storage.from(item.bucket).remove([item.path])
+        )
+      );
+    }
+
+    showMessage("uploadMessage", error.message || "Something went wrong.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function loadProducts() {
+  const list = document.getElementById("productsList");
+  list.textContent = "Loading products...";
+
+  const { data, error } = await db
+    .from("products")
+    .select("id,title,category,area,status,pdf_price,gis_price,bundle_price,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Could not load products: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "No products have been added yet.";
+    return;
+  }
+
+  list.replaceChildren();
+
+  data.forEach(product => {
+    const item = document.createElement("div");
+    item.className = "product";
+
+    const heading = document.createElement("strong");
+    heading.textContent = product.title;
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = product.status;
+
+    const details = document.createElement("p");
+    details.textContent =
+      product.category + " | " + product.area +
+      " | PDF: " + (product.pdf_price ?? "Not set") +
+      " | GIS: " + (product.gis_price ?? "Not set") +
+      " | Bundle: " + (product.bundle_price ?? "Not set");
+
+    item.append(heading, tag, details);
+    list.appendChild(item);
+  });
+}
+
+document.getElementById("refreshBtn").addEventListener("click", loadProducts);
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    showDashboard(false);
+  }
+});
+
+checkSession();
+</script>
+
+</body>
+</html>
