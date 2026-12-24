@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account | Get Your Map</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg:#080d14;
+  --panel:#111b29;
+  --panel2:#172436;
+  --text:#edf4fc;
+  --muted:#9aacc0;
+  --accent:#54b8dc;
+  --line:#26394d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+  line-height:1.6;
+}
+a{color:inherit;text-decoration:none}
+header{
+  padding:20px 6%;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo{font-size:22px;font-weight:800}
+.logo span{color:var(--accent)}
+nav{display:flex;gap:25px;font-size:14px}
+nav a:hover{color:var(--accent)}
+main{
+  width:min(1100px,92%);
+  margin:55px auto;
+}
+.heading{margin-bottom:30px}
+.eyebrow{
+  color:var(--accent);
+  font-size:12px;
+  letter-spacing:2px;
+  font-weight:700;
+}
+h1{font-size:36px;margin:8px 0}
+.subtitle{color:var(--muted)}
+.layout{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:28px;
+}
+h2{font-size:21px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14px;margin-bottom:20px}
+.tabs{
+  display:flex;
+  gap:10px;
+  margin:20px 0;
+}
+.tabs button{
+  flex:1;
+  padding:11px;
+  background:var(--panel2);
+  color:var(--muted);
+  border:1px solid var(--line);
+  border-radius:6px;
+  cursor:pointer;
+}
+.tabs button.active{
+  color:var(--accent);
+  border-color:var(--accent);
+}
+input{
+  width:100%;
+  padding:13px;
+  margin-bottom:13px;
+  background:#0b1420;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:6px;
+}
+.primary{
+  width:100%;
+  padding:13px;
+  background:var(--accent);
+  color:#06121c;
+  border:0;
+  border-radius:6px;
+  font-weight:800;
+  cursor:pointer;
+}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.message{
+  display:none;
+  margin-top:15px;
+  padding:12px;
+  border-radius:6px;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.message.show{display:block}
+.message.error{background:#421d27;color:#ffc4ce}
+.message.success{background:#123b31;color:#b8f3d9}
+.account-panel{display:none}
+.account-panel.show{display:block}
+.info{
+  background:var(--panel2);
+  padding:16px;
+  border-radius:7px;
+  margin:18px 0;
+  overflow-wrap:anywhere;
+}
+.info small{color:var(--muted)}
+.logout{
+  background:transparent;
+  color:#ff9eaa;
+  border:1px solid #8a3d4b;
+  padding:10px 16px;
+  border-radius:6px;
+  cursor:pointer;
+}
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:35px 15px;
+  font-size:13px;
+}
+@media(max-width:700px){
+  .layout{grid-template-columns:1fr}
+  header{padding:18px 5%;flex-wrap:wrap;gap:12px}
+  nav{gap:15px;flex-wrap:wrap}
+  h1{font-size:29px}
+  main{margin:35px auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="./index.html">GET YOUR <span>MAP.</span></a>
+  <nav>
+    <a href="./index.html">Home</a>
+    <a href="./index.html#explore">Explore Maps</a>
+    <a href="./account.html">My Account</a>
+  </nav>
+</header>
+
+<main>
+  <div class="heading">
+    <div class="eyebrow">CUSTOMER PORTAL</div>
+    <h1>My Account</h1>
+    <p class="subtitle">Sign in or create an account to manage your Get Your Map profile.</p>
+  </div>
+
+  <section class="layout" id="authLayout">
+    <div class="card">
+      <h2>Welcome</h2>
+      <p>Access your customer account.</p>
+
+      <div class="tabs">
+        <button type="button" id="loginTab" class="active">Login</button>
+        <button type="button" id="signupTab">Register</button>
+      </div>
+
+      <form id="authForm">
+        <input id="name" type="text" placeholder="Your full name" autocomplete="name" hidden>
+        <input id="email" type="email" placeholder="Email address" autocomplete="email" required>
+        <input id="password" type="password" placeholder="Password (minimum 8 characters)" autocomplete="current-password" minlength="8" required>
+        <button class="primary" id="submitButton" type="submit">Login</button>
+      </form>
+
+      <div id="authMessage" class="message"></div>
+    </div>
+
+    <div class="card">
+      <h2>Why create an account?</h2>
+      <p>Keep your mapping activity organized in one place.</p>
+      <div class="info">
+        <strong>Personal account</strong><br>
+        <small>Use your own email address to access your account.</small>
+      </div>
+      <div class="info">
+        <strong>Purchase history</strong><br>
+        <small>View your purchases here once the checkout system is integrated.</small>
+      </div>
+      <div class="info">
+        <strong>Secure downloads</strong><br>
+        <small>Purchased files will be accessible after verified payment.</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="card account-panel" id="accountPanel">
+    <div class="eyebrow">SIGNED IN</div>
+    <h2>Welcome to your account</h2>
+    <p>Your customer account is active.</p>
+
+    <div class="info">
+      <small>EMAIL ADDRESS</small><br>
+      <strong id="accountEmail"></strong>
+    </div>
+
+    <div class="info">
+      <small>ACCOUNT STATUS</small><br>
+      <strong id="accountStatus">Checking...</strong>
+    </div>
+
+    <h2>My Purchases</h2>
+    <p>Your purchase history will appear here after the payment system is integrated.</p>
+
+    <button class="logout" id="logoutButton" type="button">Sign Out</button>
+  </section>
+</main>
+
+<footer>
+  GET YOUR MAP<br>
+  Scientific Maps • GIS Datasets • Geospatial Solutions
+</footer>
+
+<script>
+const SUPABASE_URL = "https://oginkopyvcuptgozdyug.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_IfhOcbQAh90OENNldtrZ-A_1dggeI_W";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+let mode = "login";
+
+const authForm = document.getElementById("authForm");
+const authMessage = document.getElementById("authMessage");
+const authLayout = document.getElementById("authLayout");
+const accountPanel = document.getElementById("accountPanel");
+
+function showMessage(text,type){
+  authMessage.textContent=text;
+  authMessage.className="message show "+type;
+}
+
+function setMode(nextMode){
+  mode=nextMode;
+  document.getElementById("loginTab").classList.toggle("active",mode==="login");
+  document.getElementById("signupTab").classList.toggle("active",mode==="signup");
+  document.getElementById("name").hidden=mode!=="signup";
+  document.getElementById("name").required=mode==="signup";
+  document.getElementById("password").autocomplete=
+    mode==="login"?"current-password":"new-password";
+  document.getElementById("submitButton").textContent=
+    mode==="login"?"Login":"Create Account";
+  authMessage.className="message";
+}
+
+document.getElementById("loginTab").addEventListener("click",()=>setMode("login"));
+document.getElementById("signupTab").addEventListener("click",()=>setMode("signup"));
+
+authForm.addEventListener("submit",async(event)=>{
+  event.preventDefault();
+
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const name=document.getElementById("name").value.trim();
+  const button=document.getElementById("submitButton");
+
+  button.disabled=true;
+  button.textContent="Please wait...";
+
+  try{
+    if(mode==="signup"){
+      const {data,error}=await supabaseClient.auth.signUp({
+        email,
+        password,
+        options:{
+          data:{full_name:name},
+          emailRedirectTo:window.location.origin+
+            window.location.pathname
+        }
+      });
+
+      if(error) throw error;
+
+      if(data.session){
+        showAccount(data.session.user);
+      }else{
+        showMessage(
+          "Registration submitted. Please check your email and confirm your account before logging in.",
+          "success"
+        );
+      }
+    }else{
+      const {data,error}=await supabaseClient.auth.signInWithPassword({
+        email,password
+      });
+
+      if(error) throw error;
+      showAccount(data.user);
+    }
+  }catch(error){
+    showMessage(error.message||"Something went wrong.","error");
+  }finally{
+    button.disabled=false;
+    button.textContent=mode==="login"?"Login":"Create Account";
+  }
+});
+
+function showAccount(user){
+  authLayout.style.display="none";
+  accountPanel.classList.add("show");
+  document.getElementById("accountEmail").textContent=user.email||"";
+  document.getElementById("accountStatus").textContent=
+    user.email_confirmed_at?"Email verified":"Email confirmation pending";
+}
+
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){
+    alert(error.message);
+    return;
+  }
+  accountPanel.classList.remove("show");
+  authLayout.style.display="grid";
+  authForm.reset();
+  setMode("login");
+});
+
+async function checkSession(){
+  const {data,error}=await supabaseClient.auth.getSession();
+
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  if(data.session){
+    showAccount(data.session.user);
+  }
+}
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_IN"&&session){
+    showAccount(session.user);
+  }
+});
+
+checkSession();
+</script>
+
+</body>
+</html>
