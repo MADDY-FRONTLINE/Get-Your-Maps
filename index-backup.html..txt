@@ -1,0 +1,1088 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Get Your Map | Scientific Maps & GIS Data</title>
+
+<meta name="description" content="Explore scientific maps and GIS datasets for your area of interest.">
+
+<style>
+:root {
+  --bg: #080d14;
+  --panel: #111b29;
+  --panel2: #172436;
+  --text: #edf4fc;
+  --muted: #9aacc0;
+  --accent: #54b8dc;
+  --line: #26394d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button { cursor: pointer; }
+
+/* HERO */
+
+.hero {
+  min-height: 650px;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(5,11,20,.96), rgba(5,11,20,.65), rgba(5,11,20,.3)),
+    linear-gradient(0deg, var(--bg), transparent 35%),
+    url("https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?auto=format&fit=crop&w=2200&q=90")
+    center 45% / cover;
+}
+
+header {
+  max-width: 1250px;
+  margin: auto;
+  padding: 22px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.logo span { color: var(--accent); }
+
+nav {
+  display: flex;
+  gap: 27px;
+  align-items: center;
+}
+
+nav a {
+  color: #d2dfed;
+  font-size: 14px;
+}
+
+nav a:hover { color: var(--accent); }
+
+.menu-btn { display: none; }
+
+.hero-content {
+  max-width: 1250px;
+  margin: auto;
+  padding: 120px 28px 100px;
+}
+
+.eyebrow {
+  color: #78d2f3;
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(42px, 6vw, 76px);
+  line-height: 1.08;
+  max-width: 750px;
+  margin: 20px 0;
+  letter-spacing: -2px;
+}
+
+h1 span { color: #65c8ec; }
+
+.hero-content p {
+  max-width: 590px;
+  color: #c1d0df;
+  font-size: 17px;
+}
+
+.actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-block;
+  border: 1px solid var(--accent);
+  padding: 12px 22px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: #07121d;
+  font-weight: 700;
+}
+
+.btn.secondary {
+  color: white;
+  background: rgba(10,20,32,.45);
+}
+
+.btn:hover { filter: brightness(1.12); }
+
+/* COMMON SECTIONS */
+
+.container {
+  max-width: 1250px;
+  margin: auto;
+  padding: 75px 28px;
+}
+
+.section-heading { margin-bottom: 30px; }
+
+.section-heading h2 {
+  font-size: 32px;
+  margin-bottom: 7px;
+}
+
+.section-heading p { color: var(--muted); }
+
+/* CATEGORIES */
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 17px;
+}
+
+.category {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+  transition: .25s;
+}
+
+.category:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+}
+
+.category img {
+  width: 100%;
+  height: 155px;
+  object-fit: cover;
+  display: block;
+  filter: brightness(.82);
+}
+
+.category-info { padding: 17px; }
+
+.category h3 {
+  font-size: 17px;
+  margin-bottom: 5px;
+}
+
+.category p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* CATALOGUE */
+
+.catalogue { background: #0c1420; }
+
+.filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.filters input,
+.filters select,
+.request-form input,
+.request-form select,
+.request-form textarea {
+  background: var(--panel2);
+  color: white;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 12px;
+  min-width: 180px;
+  outline: none;
+}
+
+.filters input { flex: 1; }
+
+.filters select option,
+select option {
+  background: #172436;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.product {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.product img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+}
+
+.product-info { padding: 19px; }
+
+.tag {
+  display: inline-block;
+  background: #19384b;
+  color: #8edcff;
+  padding: 4px 9px;
+  font-size: 11px;
+  border-radius: 3px;
+  margin-bottom: 10px;
+}
+
+.product h3 {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.product p {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.product-bottom {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.price {
+  font-size: 13px;
+  font-weight: 700;
+  color: #8edcff;
+}
+
+.small-btn {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 25px 0;
+  grid-column: 1 / -1;
+}
+
+/* CUSTOM MAP REQUEST */
+
+.request-section {
+  background: linear-gradient(135deg, #10243a, #0b1523);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.request-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 55px;
+  align-items: center;
+}
+
+.request-layout p {
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.request-form {
+  display: grid;
+  gap: 12px;
+}
+
+.request-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.request-form input,
+.request-form select,
+.request-form textarea {
+  width: 100%;
+}
+
+.form-message {
+  color: #8edcff;
+  font-size: 13px;
+}
+
+/* FOOTER */
+
+footer {
+  padding: 35px 28px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+footer strong { color: var(--text); }
+
+/* RESPONSIVE */
+
+@media(max-width: 850px) {
+  .category-grid { grid-template-columns: repeat(2, 1fr); }
+  .product-grid { grid-template-columns: repeat(2, 1fr); }
+  .request-layout { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 600px) {
+  header { padding: 18px; }
+
+  .menu-btn {
+    display: block;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: white;
+    padding: 7px 11px;
+  }
+
+  nav {
+    display: none;
+    position: absolute;
+    top: 70px;
+    left: 0;
+    right: 0;
+    background: #101b2a;
+    padding: 20px;
+    flex-direction: column;
+    z-index: 5;
+  }
+
+  nav.open { display: flex; }
+
+  .hero { min-height: 590px; }
+
+  .hero-content { padding: 100px 22px 80px; }
+
+  .container { padding: 55px 20px; }
+
+  .category-grid,
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filters { flex-direction: column; }
+
+  .filters input,
+  .filters select { width: 100%; }
+
+  h1 { letter-spacing: -1px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+
+  <header>
+    <a class="logo" href="#home">GET YOUR <span>MAP.</span></a>
+
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+    <nav id="navigation">
+      <a href="#home">Home</a>
+      <a href="#categories">Map Categories</a>
+      <a href="#explore">Explore Maps</a>
+      <a href="#request">Custom Map</a>
+    </nav>
+  </header>
+
+  <div class="hero-content">
+
+    <div class="eyebrow">
+      SCIENTIFIC MAPPING • GIS • GEOSPATIAL DATA
+    </div>
+
+    <h1>
+      Understand the Earth.<br>
+      <span>Explore Every Layer.</span>
+    </h1>
+
+    <p>
+      Discover scientific maps and geospatial datasets.
+      Find the right map for your area of interest, research
+      or professional project.
+    </p>
+
+    <div class="actions">
+      <a class="btn" href="#explore">Explore Maps ↗</a>
+      <a class="btn secondary" href="#request">Request a Custom Map</a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- MAP CATEGORIES -->
+
+<section class="container" id="categories">
+
+  <div class="section-heading">
+    <div class="eyebrow">OUR COLLECTION</div>
+    <h2>Explore Map Categories</h2>
+    <p>
+      Scientific maps for different geological and geospatial applications.
+    </p>
+  </div>
+
+  <div class="category-grid">
+
+    <article class="category">
+      <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700" alt="Geological terrain">
+      <div class="category-info">
+        <h3>Geological Maps</h3>
+        <p>Rock types, lithology, faults and geological formations.</p>
+      </div>
+    </article>
+
+    <article class="category">
+      <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700" alt="Landforms">
+      <div class="category-info">
+        <h3>Geomorphological Maps</h3>
+        <p>Landforms, surface features and geomorphic processes.</p>
+      </div>
+    </article>
+
+    <article class="category">
+      <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700" alt="Topography">
+      <div class="category-info">
+        <h3>Topographical Maps</h3>
+        <p>Terrain, elevation and topographic features.</p>
+      </div>
+    </article>
+
+    <article class="category">
+      <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=700" alt="Contour landscape">
+      <div class="category-info">
+        <h3>Contour Maps</h3>
+        <p>Elevation contours and height information.</p>
+      </div>
+    </article>
+
+    <article class="category">
+      <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=700" alt="Land cover">
+      <div class="category-info">
+        <h3>LULC Maps</h3>
+        <p>Land use and land cover classification.</p>
+      </div>
+    </article>
+
+    <article class="category">
+      <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?w=700" alt="Earth surface">
+      <div class="category-info">
+        <h3>Seismotectonic Maps</h3>
+        <p>Earthquake distribution and tectonic structures.</p>
+      </div>
+    </article>
+
+    <article class="category">
+      <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=700" alt="Earth science">
+      <div class="category-info">
+        <h3>Tectonic Maps</h3>
+        <p>Faults, folds and regional structural features.</p>
+      </div>
+    </article>
+
+    <article class="category">
+      <img src="https://images.unsplash.com/photo-1511497584788-876760111969?w=700" alt="Satellite landscape">
+      <div class="category-info">
+        <h3>Lineament Maps</h3>
+        <p>Structural lineaments and their spatial patterns.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+
+<!-- LIVE PRODUCT CATALOGUE -->
+
+<section class="catalogue" id="explore">
+
+  <div class="container">
+
+    <div class="section-heading">
+      <div class="eyebrow">MAP MARKETPLACE</div>
+      <h2>Explore Available Maps</h2>
+      <p>Explore published scientific maps and GIS datasets.</p>
+    </div>
+
+    <div class="filters">
+
+      <input
+        type="search"
+        id="search"
+        placeholder="Search map or area..."
+        oninput="filterMaps()"
+      >
+
+      <select id="categoryFilter" onchange="filterMaps()">
+        <option value="">All map categories</option>
+        <option value="Geological">Geological</option>
+        <option value="Geomorphological">Geomorphological</option>
+        <option value="Topographical">Topographical</option>
+        <option value="Contour">Contour</option>
+        <option value="LULC">LULC</option>
+        <option value="Seismotectonic">Seismotectonic</option>
+        <option value="Tectonic">Tectonic</option>
+        <option value="Lineament">Lineament</option>
+      </select>
+
+      <select id="formatFilter" onchange="filterMaps()">
+        <option value="">All formats</option>
+        <option value="PDF">PDF</option>
+        <option value="GIS">GIS</option>
+        <option value="PDF + GIS">PDF + GIS</option>
+      </select>
+
+    </div>
+
+    <div class="product-grid" id="productGrid">
+      <p class="empty">Connecting to the map catalogue...</p>
+    </div>
+
+    <p class="empty" id="noResults" hidden>
+      No matching maps found.
+    </p>
+
+  </div>
+</section>
+
+
+<!-- CUSTOM MAP REQUEST -->
+
+<section class="request-section" id="request">
+
+  <div class="container request-layout">
+
+    <div>
+      <div class="eyebrow">YOUR AREA • YOUR REQUIREMENT</div>
+
+      <h2>Need a Map for a Specific Area?</h2>
+
+      <p>
+        Tell us your area of interest and the type of scientific map
+        or GIS dataset you need. We can discuss a custom mapping
+        requirement and provide a quotation.
+      </p>
+    </div>
+
+    <form class="request-form" onsubmit="sendRequest(event)">
+
+      <input id="customerName" placeholder="Your name" required>
+
+      <input
+        id="customerEmail"
+        type="email"
+        placeholder="Email address"
+        required
+      >
+
+      <input
+        id="area"
+        placeholder="Area of interest (district, state, coordinates)"
+        required
+      >
+
+      <select id="mapType" required>
+        <option value="">Select map category</option>
+        <option>Geological Map</option>
+        <option>Geomorphological Map</option>
+        <option>Topographical Map</option>
+        <option>Contour Map</option>
+        <option>LULC Map</option>
+        <option>Seismotectonic Map</option>
+        <option>Tectonic Map</option>
+        <option>Lineament Map</option>
+        <option>Other / Custom GIS Map</option>
+      </select>
+
+      <select id="output" required>
+        <option value="">Required product</option>
+        <option>PDF Map</option>
+        <option>GIS Dataset</option>
+        <option>PDF + GIS Dataset</option>
+      </select>
+
+      <textarea
+        id="details"
+        placeholder="Describe your requirements, scale, resolution or other details"
+      ></textarea>
+
+      <button class="btn" type="submit">
+        Prepare Enquiry ↗
+      </button>
+
+      <p class="form-message" id="formMessage"></p>
+
+    </form>
+
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+  <strong>GET YOUR MAP</strong><br>
+  Scientific Maps • GIS Datasets • Geospatial Solutions<br><br>
+  © <span id="year"></span> Get Your Map. All rights reserved.
+</footer>
+
+
+<!-- SUPABASE LIBRARY -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+<script>
+
+// ==================================================
+// 1. SUPABASE CONFIGURATION
+// ==================================================
+
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+
+// ==================================================
+// 2. MOBILE MENU
+// ==================================================
+
+function toggleMenu() {
+  document.getElementById("navigation").classList.toggle("open");
+}
+
+
+// ==================================================
+// 3. CATEGORY NORMALIZATION
+// ==================================================
+
+function normalizeCategory(category) {
+  return (category || "")
+    .trim()
+    .replace(/\s+maps?$/i, "")
+    .trim();
+}
+
+
+// ==================================================
+// 4. LOAD PUBLISHED PRODUCTS
+// ==================================================
+
+async function loadProducts() {
+
+  const grid = document.getElementById("productGrid");
+
+  grid.innerHTML =
+    '<p class="empty">Loading available maps...</p>';
+
+  try {
+
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select(`
+        id,
+        title,
+        category,
+        area,
+        state,
+        district,
+        description,
+        preview_image_url,
+        pdf_price,
+        gis_price,
+        bundle_price,
+        status,
+        created_at
+      `)
+      .eq("status", "published")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      throw error;
+    }
+
+    renderProducts(data || []);
+
+  } catch (error) {
+
+    console.error("Supabase error:", error);
+
+    grid.innerHTML =
+      '<p class="empty">Unable to load maps. Please try again later.</p>';
+
+  }
+
+}
+
+
+// ==================================================
+// 5. DISPLAY PRODUCTS
+// ==================================================
+
+function renderProducts(products) {
+
+  const grid = document.getElementById("productGrid");
+
+  grid.innerHTML = "";
+
+  if (products.length === 0) {
+
+    grid.innerHTML =
+      '<p class="empty">No maps are currently available. Please check again later.</p>';
+
+    document.getElementById("noResults").hidden = true;
+
+    return;
+  }
+
+  products.forEach(product => {
+
+    const category = product.category || "Other";
+
+    const categoryKey = normalizeCategory(category);
+
+    const formats = [];
+
+    if (product.pdf_price !== null) {
+      formats.push("PDF");
+    }
+
+    if (product.gis_price !== null) {
+      formats.push("GIS");
+    }
+
+    if (formats.length === 2) {
+      formats.push("PDF + GIS");
+    }
+
+    const location = [
+      product.area,
+      product.district,
+      product.state
+    ].filter(Boolean).join(", ");
+
+    const prices = [];
+
+    if (product.pdf_price !== null) {
+      prices.push("PDF: ₹" + product.pdf_price);
+    }
+
+    if (product.gis_price !== null) {
+      prices.push("GIS: ₹" + product.gis_price);
+    }
+
+    if (product.bundle_price !== null) {
+      prices.push("Bundle: ₹" + product.bundle_price);
+    }
+
+    const priceText = prices.length
+      ? prices.join(" | ")
+      : "Contact for pricing";
+
+    // Product card
+
+    const card = document.createElement("article");
+
+    card.className = "product";
+
+    card.dataset.category = categoryKey;
+
+    card.dataset.format = formats.join(" ");
+
+    card.dataset.search = [
+      product.title,
+      category,
+      location,
+      product.description || ""
+    ].join(" ").toLowerCase();
+
+    // Preview image
+
+    if (product.preview_image_url) {
+
+      const img = document.createElement("img");
+
+      img.src = product.preview_image_url;
+      img.alt = product.title + " preview";
+      img.loading = "lazy";
+
+      img.onerror = function() {
+        this.style.display = "none";
+      };
+
+      card.appendChild(img);
+
+    }
+
+    // Product information
+
+    const info = document.createElement("div");
+
+    info.className = "product-info";
+
+    const tag = document.createElement("span");
+
+    tag.className = "tag";
+    tag.textContent = category.toUpperCase();
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = product.title;
+
+    const description = document.createElement("p");
+
+    description.textContent =
+      "Area: " + (location || "Not specified") +
+      (product.description ? " | " + product.description : "");
+
+    // Price and enquiry
+
+    const bottom = document.createElement("div");
+
+    bottom.className = "product-bottom";
+
+    const price = document.createElement("span");
+
+    price.className = "price";
+    price.textContent = priceText;
+
+    const enquire = document.createElement("button");
+
+    enquire.className = "small-btn";
+    enquire.textContent = "Enquire";
+
+    enquire.addEventListener("click", () => {
+
+      const mapType = categoryKey === "Other"
+        ? "Other / Custom GIS Map"
+        : categoryKey + " Map";
+
+      requestMap(mapType, product.title, location);
+
+    });
+
+    bottom.append(price, enquire);
+
+    info.append(tag, heading, description, bottom);
+
+    card.appendChild(info);
+
+    grid.appendChild(card);
+
+  });
+
+  filterMaps();
+
+}
+
+
+// ==================================================
+// 6. SEARCH AND FILTER
+// ==================================================
+
+function filterMaps() {
+
+  const search = document
+    .getElementById("search")
+    .value.toLowerCase()
+    .trim();
+
+  const category = document
+    .getElementById("categoryFilter")
+    .value;
+
+  const format = document
+    .getElementById("formatFilter")
+    .value;
+
+  const cards = document.querySelectorAll(".product");
+
+  let visible = 0;
+
+  cards.forEach(card => {
+
+    const matchesSearch =
+      card.dataset.search.includes(search);
+
+    const matchesCategory =
+      !category || card.dataset.category === category;
+
+    const matchesFormat =
+      !format || card.dataset.format.includes(format);
+
+    const show =
+      matchesSearch && matchesCategory && matchesFormat;
+
+    card.style.display = show ? "" : "none";
+
+    if (show) visible++;
+
+  });
+
+  document.getElementById("noResults").hidden =
+    visible !== 0;
+
+}
+
+
+// ==================================================
+// 7. CUSTOM ENQUIRY
+// ==================================================
+
+function requestMap(type, title = "", area = "") {
+
+  const mapType = document.getElementById("mapType");
+
+  const matchingOption = Array.from(mapType.options)
+    .find(option => option.value === type || option.text === type);
+
+  if (matchingOption) {
+    mapType.value = matchingOption.value;
+  }
+
+  if (title) {
+    document.getElementById("details").value =
+      "Enquiry about: " + title;
+  }
+
+  if (area) {
+    document.getElementById("area").value = area;
+  }
+
+  document.getElementById("request").scrollIntoView({
+    behavior: "smooth"
+  });
+
+}
+
+
+// ==================================================
+// 8. PREPARE CUSTOM MAP EMAIL ENQUIRY
+// ==================================================
+
+function sendRequest(event) {
+
+  event.preventDefault();
+
+  const name =
+    document.getElementById("customerName").value;
+
+  const email =
+    document.getElementById("customerEmail").value;
+
+  const area =
+    document.getElementById("area").value;
+
+  const type =
+    document.getElementById("mapType").value;
+
+  const output =
+    document.getElementById("output").value;
+
+  const details =
+    document.getElementById("details").value;
+
+  const subject = encodeURIComponent(
+    "Custom Map Enquiry - " + type
+  );
+
+  const body = encodeURIComponent(
+    "Name: " + name +
+    "\nEmail: " + email +
+    "\nArea: " + area +
+    "\nMap: " + type +
+    "\nRequired product: " + output +
+    "\nDetails: " + details
+  );
+
+  // Replace with your actual business email before launch.
+
+  const BUSINESS_EMAIL = "YOUR-BUSINESS-EMAIL@example.com";
+
+  if (BUSINESS_EMAIL.includes("YOUR-BUSINESS-EMAIL")) {
+
+    document.getElementById("formMessage").textContent =
+      "Enquiry form is not yet connected. Please configure your business email.";
+
+    return;
+  }
+
+  window.location.href =
+    "mailto:" + BUSINESS_EMAIL +
+    "?subject=" + subject +
+    "&body=" + body;
+
+}
+
+
+// ==================================================
+// 9. INITIALIZE WEBSITE
+// ==================================================
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+loadProducts();
+
+</script>
+
+</body>
+</html>
