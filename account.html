@@ -289,6 +289,24 @@ footer{
           </h2>
 
           <p class="subtitle" id="customerEmail"></p>
+
+<div style="margin-top:22px;padding:20px;background:#0b1b2b;border:1px solid var(--border);border-radius:12px;">
+
+  <h3 style="margin:0 0 16px;color:var(--cyan);">My Profile</h3>
+
+  <p class="small">Full Name</p>
+  <p id="profileName">—</p>
+
+  <p class="small">Email Address</p>
+  <p id="profileEmail">—</p>
+
+  <p class="small">Account Created</p>
+  <p id="profileCreated">—</p>
+
+  <p class="small">Customer ID</p>
+  <p id="profileId" style="font-size:12px;overflow-wrap:anywhere;">—</p>
+
+</div>
         </div>
 
         <button id="logoutButton" class="secondary" type="button">
@@ -490,6 +508,25 @@ async function showDashboard(session) {
   document.getElementById("customerName").textContent = name;
 
   document.getElementById("customerEmail").textContent = user.email || "";
+  // CUSTOMER PROFILE DETAILS
+
+document.getElementById("profileName").textContent =
+  user.user_metadata?.full_name || "Not provided";
+
+document.getElementById("profileEmail").textContent =
+  user.email || "Not available";
+
+document.getElementById("profileCreated").textContent =
+  user.created_at
+    ? new Date(user.created_at).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      })
+    : "Not available";
+
+document.getElementById("profileId").textContent =
+  user.id || "Not available";
 
   await loadPurchases();
 
