@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Account | Get Your Map</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
   --bg:#071321;
@@ -18,7 +19,9 @@
   --green:#35d69a;
   --red:#ff7272;
 }
+
 *{box-sizing:border-box}
+
 body{
   margin:0;
   background:radial-gradient(ellipse at top,#102b43,var(--bg) 65%);
@@ -26,6 +29,7 @@ body{
   font-family:Arial,sans-serif;
   min-height:100vh;
 }
+
 header{
   padding:20px 6%;
   border-bottom:1px solid var(--border);
@@ -34,16 +38,35 @@ header{
   align-items:center;
   gap:15px;
 }
+
 .brand{
   color:var(--cyan);
   font-size:22px;
   font-weight:800;
   text-decoration:none;
 }
-header a.back{color:var(--muted);text-decoration:none}
-main{max-width:950px;margin:45px auto;padding:0 20px}
-h1{font-size:32px;margin-bottom:8px}
-.subtitle{color:var(--muted);line-height:1.6}
+
+header a.back{
+  color:var(--muted);
+  text-decoration:none;
+}
+
+main{
+  max-width:950px;
+  margin:45px auto;
+  padding:0 20px;
+}
+
+h1{
+  font-size:32px;
+  margin-bottom:8px;
+}
+
+.subtitle{
+  color:var(--muted);
+  line-height:1.6;
+}
+
 .panel{
   background:rgba(16,31,48,.95);
   border:1px solid var(--border);
@@ -51,57 +74,145 @@ h1{font-size:32px;margin-bottom:8px}
   padding:26px;
   margin-top:24px;
 }
-.tabs{display:flex;gap:10px;margin-bottom:22px}
+
+.tabs{
+  display:flex;
+  gap:10px;
+  margin-bottom:22px;
+}
+
 .tab{
-  flex:1;padding:12px;border:1px solid var(--border);
-  background:var(--panel2);color:var(--text);
-  border-radius:9px;cursor:pointer;font-weight:700;
+  flex:1;
+  padding:12px;
+  border:1px solid var(--border);
+  background:var(--panel2);
+  color:var(--text);
+  border-radius:9px;
+  cursor:pointer;
+  font-weight:700;
 }
-.tab.active{background:var(--cyan);color:#061522}
+
+.tab.active{
+  background:var(--cyan);
+  color:#061522;
+}
+
 input{
-  width:100%;padding:14px;margin:8px 0 16px;
-  background:#081725;border:1px solid var(--border);
-  color:white;border-radius:8px;font-size:15px;
+  width:100%;
+  padding:14px;
+  margin:8px 0 16px;
+  background:#081725;
+  border:1px solid var(--border);
+  color:white;
+  border-radius:8px;
+  font-size:15px;
 }
-label{font-size:13px;color:var(--muted)}
+
+label{
+  font-size:13px;
+  color:var(--muted);
+}
+
 button{
-  border:0;border-radius:8px;padding:13px 18px;
-  background:var(--cyan);color:#061522;
-  font-weight:800;cursor:pointer;
+  border:0;
+  border-radius:8px;
+  padding:13px 18px;
+  background:var(--cyan);
+  color:#061522;
+  font-weight:800;
+  cursor:pointer;
 }
-button:disabled{opacity:.5;cursor:not-allowed}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
 .secondary{
-  background:var(--panel2);color:var(--text);
+  background:var(--panel2);
+  color:var(--text);
   border:1px solid var(--border);
 }
-.hidden{display:none!important}
-.message{font-size:14px;margin-top:14px;line-height:1.5;white-space:pre-wrap}
+
+.hidden{
+  display:none!important;
+}
+
+.message{
+  font-size:14px;
+  margin-top:14px;
+  line-height:1.5;
+}
+
 .error{color:var(--red)}
 .success{color:var(--green)}
+
 .account-top{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:15px;flex-wrap:wrap;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
 }
+
 .purchase{
   border:1px solid var(--border);
-  border-radius:12px;padding:18px;margin-top:14px;
+  border-radius:12px;
+  padding:18px;
+  margin-top:14px;
   background:#0b1b2b;
 }
-.purchase h3{margin:0 0 8px;font-size:18px}
-.purchase p{color:var(--muted);font-size:14px;line-height:1.6;margin:6px 0}
+
+.purchase h3{
+  margin:0 0 8px;
+  font-size:18px;
+}
+
+.purchase p{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+  margin:6px 0;
+}
+
 .status{font-weight:800}
 .status.paid{color:var(--green)}
 .status.pending{color:#ffd27a}
 .status.failed,.status.refunded{color:var(--red)}
-.downloads{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.downloads button{font-size:13px}
-.empty{
-  text-align:center;padding:35px 15px;
-  border:1px dashed var(--border);border-radius:12px;
-  color:var(--muted);line-height:1.7;
+
+.downloads{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:14px;
 }
-.small{font-size:12px;color:var(--muted);line-height:1.6}
-footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
+
+.downloads button{
+  font-size:13px;
+}
+
+.empty{
+  text-align:center;
+  padding:35px 15px;
+  border:1px dashed var(--border);
+  border-radius:12px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.small{
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:35px 15px;
+  font-size:12px;
+}
+
 @media(max-width:600px){
   main{margin:25px auto}
   h1{font-size:26px}
@@ -109,6 +220,7 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -117,16 +229,23 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
 </header>
 
 <main>
+
   <h1>My Account</h1>
-  <p class="subtitle">Manage your account and access your purchased maps and GIS datasets.</p>
+  <p class="subtitle">
+    Manage your account and access your purchased maps and GIS datasets.
+  </p>
+
+  <!-- LOGIN AND REGISTRATION -->
 
   <section id="authPanel" class="panel">
+
     <div class="tabs">
       <button id="loginTab" class="tab active" type="button">Login</button>
       <button id="registerTab" class="tab" type="button">Register</button>
     </div>
 
     <form id="loginForm">
+
       <label for="loginEmail">Email address</label>
       <input id="loginEmail" type="email" required autocomplete="email">
 
@@ -134,9 +253,11 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
       <input id="loginPassword" type="password" required autocomplete="current-password">
 
       <button type="submit" id="loginButton">Login</button>
+
     </form>
 
     <form id="registerForm" class="hidden">
+
       <label for="fullName">Full name</label>
       <input id="fullName" type="text" required autocomplete="name">
 
@@ -147,69 +268,79 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
       <input id="registerPassword" type="password" required minlength="8" autocomplete="new-password">
 
       <button type="submit" id="registerButton">Create Account</button>
+
     </form>
 
     <div id="authMessage" class="message"></div>
+
   </section>
 
+  <!-- CUSTOMER DASHBOARD -->
+
   <section id="dashboard" class="hidden">
-    <div class="panel">
-      <div class="account-top">
-        <div>
-          <h2 style="margin:0 0 7px">Welcome, <span id="customerName">Customer</span></h2>
-          <p class="subtitle" id="customerEmail"></p>
-        </div>
-        <button id="logoutButton" class="secondary" type="button">Logout</button>
-      </div>
-    </div>
 
     <div class="panel">
+
       <div class="account-top">
+
+        <div>
+          <h2 style="margin:0 0 7px">
+            Welcome, <span id="customerName">Customer</span>
+          </h2>
+
+          <p class="subtitle" id="customerEmail"></p>
+        </div>
+
+        <button id="logoutButton" class="secondary" type="button">
+          Logout
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- PURCHASE HISTORY -->
+
+    <div class="panel">
+
+      <div class="account-top">
+
         <div>
           <h2 style="margin:0">My Purchases</h2>
-          <p class="subtitle">Your purchased maps and downloadable datasets.</p>
+          <p class="subtitle">
+            Your purchased maps and downloadable datasets.
+          </p>
         </div>
-        <button id="refreshButton" class="secondary" type="button">Refresh</button>
+
+        <button id="refreshButton" class="secondary" type="button">
+          Refresh
+        </button>
+
       </div>
 
       <div id="purchaseMessage" class="message"></div>
+
       <div id="purchaseList"></div>
-
-      <!-- TEMPORARY SECURITY TEST -->
-      <div class="purchase" style="margin-top:20px">
-        <h3>Temporary Security Test</h3>
-        <p class="small">
-          This temporary tool checks whether an unpaid purchase is blocked
-          by the secure download function. It does not download any files.
-        </p>
-
-        <label for="testPurchaseId">Pending Purchase ID</label>
-        <input
-          id="testPurchaseId"
-          type="text"
-          placeholder="Paste your pending purchase ID"
-          autocomplete="off"
-        >
-
-        <button id="testDownloadButton" type="button">
-          Test Secure Download
-        </button>
-
-        <div id="testResult" class="message"></div>
-      </div>
 
       <p class="small">
         Download links are created securely after verifying your account and paid purchase.
         Links expire after five minutes. Do not share them with others.
       </p>
+
     </div>
+
   </section>
+
 </main>
 
-<footer>© Get Your Map | Scientific Maps & GIS Data</footer>
+<footer>
+  © Get Your Map | Scientific Maps & GIS Data
+</footer>
 
 <script>
+
 const SUPABASE_URL = "https://oginkopyvcuptgozdyug.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_IfhOcbQAh90OENNldtrZ-A_1dggeI_W";
 
 const supabaseClient = window.supabase.createClient(
@@ -231,364 +362,551 @@ function showMessage(element, message, type = "") {
 }
 
 function showLogin() {
+
   document.getElementById("loginForm").classList.remove("hidden");
   document.getElementById("registerForm").classList.add("hidden");
+
   document.getElementById("loginTab").classList.add("active");
   document.getElementById("registerTab").classList.remove("active");
+
   showMessage(authMessage, "");
+
 }
 
 function showRegister() {
+
   document.getElementById("registerForm").classList.remove("hidden");
   document.getElementById("loginForm").classList.add("hidden");
+
   document.getElementById("registerTab").classList.add("active");
   document.getElementById("loginTab").classList.remove("active");
+
   showMessage(authMessage, "");
+
 }
 
 document.getElementById("loginTab").addEventListener("click", showLogin);
+
 document.getElementById("registerTab").addEventListener("click", showRegister);
 
+
+// CUSTOMER REGISTRATION
+
 document.getElementById("registerForm").addEventListener("submit", async (event) => {
+
   event.preventDefault();
 
   const button = document.getElementById("registerButton");
+
   button.disabled = true;
+
   showMessage(authMessage, "Creating your account...");
 
   const fullName = document.getElementById("fullName").value.trim();
+
   const email = document.getElementById("registerEmail").value.trim();
+
   const password = document.getElementById("registerPassword").value;
 
   const { error } = await supabaseClient.auth.signUp({
+
     email,
     password,
+
     options: {
       data: { full_name: fullName },
       emailRedirectTo: window.location.origin + window.location.pathname
     }
+
   });
 
   button.disabled = false;
 
   if (error) {
+
     showMessage(authMessage, error.message, "error");
+
   } else {
+
     showMessage(
       authMessage,
       "Registration submitted. Please check your email and confirm your account before logging in.",
       "success"
     );
+
   }
+
 });
 
+
+// CUSTOMER LOGIN
+
 document.getElementById("loginForm").addEventListener("submit", async (event) => {
+
   event.preventDefault();
 
   const button = document.getElementById("loginButton");
+
   button.disabled = true;
+
   showMessage(authMessage, "Signing in...");
 
   const email = document.getElementById("loginEmail").value.trim();
+
   const password = document.getElementById("loginPassword").value;
 
   const { error } = await supabaseClient.auth.signInWithPassword({
+
     email,
     password
+
   });
 
   button.disabled = false;
 
   if (error) {
+
     showMessage(authMessage, error.message, "error");
+
   }
+
 });
 
+
+// CUSTOMER DASHBOARD
+
 async function showDashboard(session) {
+
   currentSession = session;
+
   authPanel.classList.add("hidden");
+
   dashboard.classList.remove("hidden");
 
   const user = session.user;
+
   const name = user.user_metadata?.full_name || "Customer";
 
   document.getElementById("customerName").textContent = name;
+
   document.getElementById("customerEmail").textContent = user.email || "";
 
   await loadPurchases();
+
 }
+
 
 function showLoggedOut() {
+
   currentSession = null;
+
   dashboard.classList.add("hidden");
+
   authPanel.classList.remove("hidden");
+
   showLogin();
+
 }
 
+
+// LOAD PURCHASE HISTORY
+
 async function loadPurchases() {
+
   if (!currentSession) return;
 
   purchaseList.innerHTML = "";
+
   showMessage(purchaseMessage, "Loading your purchases...");
 
   const { data: purchases, error } = await supabaseClient
+
     .from("purchases")
+
     .select("id, product_id, format, amount, currency, status, created_at, paid_at")
+
     .order("created_at", { ascending: false });
 
+
   if (error) {
+
     showMessage(
       purchaseMessage,
       "Could not load purchases: " + error.message,
       "error"
     );
+
     return;
+
   }
 
+
   if (!purchases || purchases.length === 0) {
+
     showMessage(purchaseMessage, "");
+
     purchaseList.innerHTML = `
       <div class="empty">
         <h3>No purchases yet</h3>
         <p>Your purchased maps will appear here.</p>
-        <a href="index.html" style="color:var(--cyan)">Explore available maps →</a>
+        <a href="index.html" style="color:var(--cyan)">
+          Explore available maps →
+        </a>
       </div>`;
+
     return;
+
   }
+
 
   const productIds = [...new Set(purchases.map(p => p.product_id))];
 
+
   const { data: products, error: productError } = await supabaseClient
+
     .from("products")
+
     .select("id, title, category, area, state")
+
     .in("id", productIds);
 
+
   if (productError) {
-    console.warn("Some product details could not be loaded:", productError.message);
+
+    console.warn(
+      "Some product details could not be loaded:",
+      productError.message
+    );
+
   }
 
-  const productMap = new Map((products || []).map(p => [p.id, p]));
+
+  const productMap = new Map(
+    (products || []).map(p => [p.id, p])
+  );
 
   showMessage(purchaseMessage, "");
 
+
   for (const purchase of purchases) {
+
     const product = productMap.get(purchase.product_id);
+
     const title = product?.title || "Map product";
+
     const date = new Date(purchase.created_at).toLocaleDateString("en-IN");
+
     const status = (purchase.status || "pending").toLowerCase();
 
     const card = document.createElement("article");
+
     card.className = "purchase";
 
+
     const heading = document.createElement("h3");
+
     heading.textContent = title;
+
     card.appendChild(heading);
 
+
     const details = document.createElement("p");
+
     details.textContent =
       "Format: " + String(purchase.format).toUpperCase() +
-      " | Amount: " + purchase.currency + " " + Number(purchase.amount).toFixed(2) +
+      " | Amount: " + purchase.currency + " " +
+      Number(purchase.amount).toFixed(2) +
       " | Date: " + date;
+
     card.appendChild(details);
 
+
     if (product?.category) {
+
       const category = document.createElement("p");
+
       category.textContent = "Category: " + product.category;
+
       card.appendChild(category);
+
     }
+
 
     const statusLine = document.createElement("p");
+
     statusLine.className = "status " + status;
+
     statusLine.textContent = "Payment status: " + status.toUpperCase();
+
     card.appendChild(statusLine);
 
+
     if (status === "paid") {
+
       const downloads = document.createElement("div");
+
       downloads.className = "downloads";
 
+
       const downloadButton = document.createElement("button");
+
       downloadButton.type = "button";
+
       downloadButton.textContent = "Get Download Link";
+
       downloadButton.addEventListener("click", () => {
+
         requestDownload(purchase, downloadButton);
+
       });
 
+
       downloads.appendChild(downloadButton);
+
       card.appendChild(downloads);
+
     } else {
+
       const note = document.createElement("p");
+
       note.className = "small";
-      note.textContent = "Downloads become available after payment is confirmed.";
+
+      note.textContent =
+        "Downloads become available after payment is confirmed.";
+
       card.appendChild(note);
+
     }
 
+
     purchaseList.appendChild(card);
+
   }
+
 }
 
+
+// SECURE DOWNLOAD REQUEST
+
 async function requestDownload(purchase, button) {
+
   if (!currentSession) {
+
     showMessage(purchaseMessage, "Please log in again.", "error");
+
     return;
+
   }
 
+
   button.disabled = true;
+
   button.textContent = "Preparing download...";
 
+
   try {
+
     const { data: sessionData, error: sessionError } =
       await supabaseClient.auth.getSession();
 
+
     if (sessionError || !sessionData.session) {
-      throw new Error("Your login session has expired. Please log in again.");
+
+      throw new Error(
+        "Your login session has expired. Please log in again."
+      );
+
     }
 
+
     const response = await fetch(
+
       SUPABASE_URL + "/functions/v1/create-download-link",
+
       {
+
         method: "POST",
+
         headers: {
+
           "Content-Type": "application/json",
-          "Authorization": "Bearer " + sessionData.session.access_token
+
+          "Authorization":
+            "Bearer " + sessionData.session.access_token
+
         },
-        body: JSON.stringify({ purchase_id: purchase.id })
+
+        body: JSON.stringify({
+          purchase_id: purchase.id
+        })
+
       }
+
     );
+
 
     const result = await response.json();
 
+
     if (!response.ok || !result.success) {
-      throw new Error(result.error || "Unable to create download links.");
+
+      throw new Error(
+        result.error || "Unable to create download links."
+      );
+
     }
+
 
     const downloads = result.downloads || {};
+
     const urls = [];
 
-    if (downloads.pdf) urls.push(["PDF Map", downloads.pdf]);
-    if (downloads.gis) urls.push(["GIS Dataset", downloads.gis]);
 
-    if (urls.length === 0) {
-      throw new Error("No downloadable files were returned for this purchase.");
+    if (downloads.pdf) {
+
+      urls.push(["PDF Map", downloads.pdf]);
+
     }
 
+
+    if (downloads.gis) {
+
+      urls.push(["GIS Dataset", downloads.gis]);
+
+    }
+
+
+    if (urls.length === 0) {
+
+      throw new Error(
+        "No downloadable files were returned for this purchase."
+      );
+
+    }
+
+
     urls.forEach(([label, url]) => {
+
       const link = document.createElement("a");
+
       link.href = url;
+
       link.target = "_blank";
+
       link.rel = "noopener noreferrer";
+
       link.textContent = label;
+
       link.style.display = "none";
+
       document.body.appendChild(link);
+
       link.click();
+
       link.remove();
+
     });
+
+
+    showMessage(
+
+      purchaseMessage,
+
+      "Your secure download link(s) have been generated. They expire in five minutes.",
+
+      "success"
+
+    );
+
+
+    button.textContent = "Download Link Created";
+
+
+  } catch (error) {
 
     showMessage(
       purchaseMessage,
-      "Your secure download link(s) have been generated. They expire in five minutes.",
-      "success"
+      error.message,
+      "error"
     );
 
-    button.textContent = "Download Link Created";
-  } catch (error) {
-    showMessage(purchaseMessage, error.message, "error");
     button.textContent = "Try Download Again";
+
     button.disabled = false;
+
   }
+
 }
 
-/* TEMPORARY TEST: Check that pending purchases are rejected */
-async function testSecureDownload() {
-  const purchaseId = document.getElementById("testPurchaseId").value.trim();
-  const button = document.getElementById("testDownloadButton");
-  const resultBox = document.getElementById("testResult");
 
-  const uuidPattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-  if (!uuidPattern.test(purchaseId)) {
-    showMessage(resultBox, "Please enter a valid purchase ID.", "error");
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Testing...";
-  showMessage(resultBox, "Contacting secure download function...");
-
-  try {
-    const { data, error } = await supabaseClient.auth.getSession();
-
-    if (error || !data.session) {
-      throw new Error("Login session not found. Please log in again.");
-    }
-
-    const response = await fetch(
-      SUPABASE_URL + "/functions/v1/create-download-link",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + data.session.access_token
-        },
-        body: JSON.stringify({ purchase_id: purchaseId })
-      }
-    );
-
-    const responseData = await response.json();
-
-    showMessage(
-      resultBox,
-      "HTTP Status: " + response.status +
-      "\nResponse: " + JSON.stringify(responseData, null, 2),
-      response.status === 403 ? "success" : "error"
-    );
-
-  } catch (error) {
-    showMessage(resultBox, "Test error: " + error.message, "error");
-  } finally {
-    button.disabled = false;
-    button.textContent = "Test Secure Download";
-  }
-}
-
-document.getElementById("testDownloadButton")
-  .addEventListener("click", testSecureDownload);
+// REFRESH PURCHASES
 
 document.getElementById("refreshButton").addEventListener("click", loadPurchases);
 
+
+// CUSTOMER LOGOUT
+
 document.getElementById("logoutButton").addEventListener("click", async () => {
+
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
+
     showMessage(purchaseMessage, error.message, "error");
+
   }
+
 });
+
+
+// AUTHENTICATION STATE
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
+
   if (session) {
+
     currentSession = session;
+
     showDashboard(session);
+
   } else {
+
     showLoggedOut();
+
   }
+
 });
 
+
+// INITIALIZE ACCOUNT
+
 async function initializeAccount() {
+
   const { data, error } = await supabaseClient.auth.getSession();
 
   if (error) {
+
     showMessage(authMessage, error.message, "error");
+
     return;
+
   }
 
   if (data.session) {
+
     await showDashboard(data.session);
+
   } else {
+
     showLoggedOut();
+
   }
+
 }
 
 initializeAccount();
+
 </script>
+
 </body>
 </html>
