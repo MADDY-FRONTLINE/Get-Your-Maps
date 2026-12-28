@@ -134,6 +134,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(5,13,24,.84);backdrop-fi
 .form-group textarea{min-height:125px;resize:vertical}
 .form-group.full{grid-column:1/-1}
 .form-wrap .btn{width:100%;border:0}
+.form-wrap .btn:disabled{opacity:.65;cursor:wait;transform:none}
 .form-message{margin-top:12px;color:var(--accent);font-size:12px;text-align:center;min-height:18px}
 
 /* FOOTER */
@@ -474,23 +475,73 @@ async function loadProducts() {
   }
 }
 
-/* CUSTOM MAP ENQUIRY */
-function sendRequest(event) {
+/* CUSTOM MAP ENQUIRY - SUPABASE */
+async function sendRequest(event) {
   event.preventDefault();
+
+  const form = event.target;
+  const message = document.getElementById("formMessage");
+  const submitButton = form.querySelector('button[type="submit"]');
+
   const name = document.getElementById("customerName").value.trim();
   const email = document.getElementById("customerEmail").value.trim();
   const area = document.getElementById("mapArea").value.trim();
   const type = document.getElementById("mapType").value;
   const details = document.getElementById("mapDetails").value.trim();
-  const businessEmail = "YOUR-EMAIL@example.com";
-  if (businessEmail === "YOUR-EMAIL@example.com") {
-    document.getElementById("formMessage").textContent =
-      "The enquiry form is ready. Add your business email in the website code before launch.";
-    return;
+
+  if (!supabaseClient) {
+    try {
+      if (!window.supabase) {
+        throw new Error("Supabase library is unavailable.");
+      }
+
+      supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
+    } catch (error) {
+      console.error("Supabase initialization error:", error);
+      message.textContent = "Unable to connect. Please refresh and try again.";
+      return;
+    }
   }
-  const subject = encodeURIComponent("Custom Map Enquiry - " + type);
-  const body = encodeURIComponent("Name: " + name + "\nEmail: " + email + "\nArea: " + area + "\nMap Type: " + type + "\nRequirements: " + details);
-  window.location.href = "mailto:" + businessEmail + "?subject=" + subject + "&body=" + body;
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting Enquiry...";
+  message.textContent = "Please wait while we submit your request.";
+
+  try {
+    const { error } = await supabaseClient
+      .from("custom_map_requests")
+      .insert([
+        {
+          customer_name: name,
+          email: email,
+          study_area: area,
+          map_type: type,
+          requirements: details,
+          status: "new"
+        }
+      ]);
+
+    if (error) throw error;
+
+    message.textContent =
+      "Your custom map enquiry has been submitted successfully. Thank you!";
+
+    form.reset();
+
+  } catch (error) {
+    console.error("Custom map enquiry error:", error);
+
+    message.textContent =
+      "Unable to submit your enquiry. Please try again later.";
+
+  } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML =
+      'Submit Map Enquiry <span aria-hidden="true">↗</span>';
+  }
 }
 
 /* FOOTER YEAR */
