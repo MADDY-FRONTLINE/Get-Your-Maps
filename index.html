@@ -475,73 +475,32 @@ async function loadProducts() {
   }
 }
 
-/* CUSTOM MAP ENQUIRY - SUPABASE */
-async function sendRequest(event) {
+/* CUSTOM MAP ENQUIRY - REDIRECT TO DETAILED FORM */
+function sendRequest(event) {
   event.preventDefault();
-
-  const form = event.target;
-  const message = document.getElementById("formMessage");
-  const submitButton = form.querySelector('button[type="submit"]');
 
   const name = document.getElementById("customerName").value.trim();
   const email = document.getElementById("customerEmail").value.trim();
   const area = document.getElementById("mapArea").value.trim();
-  const type = document.getElementById("mapType").value;
-  const details = document.getElementById("mapDetails").value.trim();
 
-  if (!supabaseClient) {
-    try {
-      if (!window.supabase) {
-        throw new Error("Supabase library is unavailable.");
-      }
+  const message = document.getElementById("formMessage");
+  const submitButton = event.target.querySelector('button[type="submit"]');
 
-      supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-      );
-    } catch (error) {
-      console.error("Supabase initialization error:", error);
-      message.textContent = "Unable to connect. Please refresh and try again.";
-      return;
-    }
+  if (!name || !email || !area) {
+    message.textContent = "Please complete all required fields.";
+    return;
   }
 
   submitButton.disabled = true;
-  submitButton.textContent = "Submitting Enquiry...";
-  message.textContent = "Please wait while we submit your request.";
+  submitButton.textContent = "Opening Detailed Enquiry...";
 
-  try {
-    const { error } = await supabaseClient
-      .from("custom_map_requests")
-      .insert([
-        {
-          customer_name: name,
-          email: email,
-          study_area: area,
-          map_type: type,
-          requirements: details,
-          status: "new"
-        }
-      ]);
+  const params = new URLSearchParams({
+    name: name,
+    email: email,
+    area: area
+  });
 
-    if (error) throw error;
-
-    message.textContent =
-      "Your custom map enquiry has been submitted successfully. Thank you!";
-
-    form.reset();
-
-  } catch (error) {
-    console.error("Custom map enquiry error:", error);
-
-    message.textContent =
-      "Unable to submit your enquiry. Please try again later.";
-
-  } finally {
-    submitButton.disabled = false;
-    submitButton.innerHTML =
-      'Submit Map Enquiry <span aria-hidden="true">↗</span>';
-  }
+  window.location.href = "custom-mapping.html?" + params.toString();
 }
 
 /* FOOTER YEAR */
