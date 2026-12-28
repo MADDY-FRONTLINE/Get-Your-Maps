@@ -75,7 +75,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   border:1px solid var(--border);
 }
 .hidden{display:none!important}
-.message{font-size:14px;margin-top:14px;line-height:1.5}
+.message{font-size:14px;margin-top:14px;line-height:1.5;white-space:pre-wrap}
 .error{color:var(--red)}
 .success{color:var(--green)}
 .account-top{
@@ -174,6 +174,29 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
 
       <div id="purchaseMessage" class="message"></div>
       <div id="purchaseList"></div>
+
+      <!-- TEMPORARY SECURITY TEST -->
+      <div class="purchase" style="margin-top:20px">
+        <h3>Temporary Security Test</h3>
+        <p class="small">
+          This temporary tool checks whether an unpaid purchase is blocked
+          by the secure download function. It does not download any files.
+        </p>
+
+        <label for="testPurchaseId">Pending Purchase ID</label>
+        <input
+          id="testPurchaseId"
+          type="text"
+          placeholder="Paste your pending purchase ID"
+          autocomplete="off"
+        >
+
+        <button id="testDownloadButton" type="button">
+          Test Secure Download
+        </button>
+
+        <div id="testResult" class="message"></div>
+      </div>
 
       <p class="small">
         Download links are created securely after verifying your account and paid purchase.
@@ -473,6 +496,63 @@ async function requestDownload(purchase, button) {
     button.disabled = false;
   }
 }
+
+/* TEMPORARY TEST: Check that pending purchases are rejected */
+async function testSecureDownload() {
+  const purchaseId = document.getElementById("testPurchaseId").value.trim();
+  const button = document.getElementById("testDownloadButton");
+  const resultBox = document.getElementById("testResult");
+
+  const uuidPattern =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  if (!uuidPattern.test(purchaseId)) {
+    showMessage(resultBox, "Please enter a valid purchase ID.", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Testing...";
+  showMessage(resultBox, "Contacting secure download function...");
+
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+      throw new Error("Login session not found. Please log in again.");
+    }
+
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/create-download-link",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + data.session.access_token
+        },
+        body: JSON.stringify({ purchase_id: purchaseId })
+      }
+    );
+
+    const responseData = await response.json();
+
+    showMessage(
+      resultBox,
+      "HTTP Status: " + response.status +
+      "\nResponse: " + JSON.stringify(responseData, null, 2),
+      response.status === 403 ? "success" : "error"
+    );
+
+  } catch (error) {
+    showMessage(resultBox, "Test error: " + error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Test Secure Download";
+  }
+}
+
+document.getElementById("testDownloadButton")
+  .addEventListener("click", testSecureDownload);
 
 document.getElementById("refreshButton").addEventListener("click", loadPurchases);
 
