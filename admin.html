@@ -57,6 +57,7 @@ button {
 button:disabled {opacity:.55;cursor:wait}
 .secondary {background:#26364d;color:var(--text)}
 .danger {background:#8c3038;color:white}
+.archive-btn {background:#8a672b;color:white}
 .status {margin-top:15px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .success {color:#65d6a9}
 .error {color:var(--danger)}
@@ -69,6 +70,9 @@ button:disabled {opacity:.55;cursor:wait}
   display:inline-block;background:#26364d;padding:4px 9px;
   border-radius:20px;font-size:12px;margin-left:7px
 }
+.tag-published {background:#174d3e;color:#a5f0cf}
+.tag-draft {background:#34445b;color:#d4e0ef}
+.tag-archived {background:#624b27;color:#ffe0a0}
 .product-preview {
   max-width:150px;max-height:100px;object-fit:contain;
   border-radius:7px;margin-top:10px;display:block
@@ -76,6 +80,16 @@ button:disabled {opacity:.55;cursor:wait}
 .hidden {display:none!important}
 .form-actions {display:flex;gap:8px;flex-wrap:wrap}
 .hint {font-size:12px;color:var(--muted)}
+.notice {
+  padding:12px 14px;
+  border:1px solid #725b30;
+  background:#302718;
+  color:#f4d99c;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.5;
+  margin:15px 0;
+}
 @media(max-width:650px) {
   body {padding:15px}
   .grid {grid-template-columns:1fr}
@@ -189,6 +203,7 @@ button:disabled {opacity:.55;cursor:wait}
         <select id="productStatus">
           <option value="draft">Save as Draft</option>
           <option value="published">Publish Product</option>
+          <option value="archived">Archived (Not for Sale)</option>
         </select>
       </div>
     </div>
@@ -228,6 +243,12 @@ button:disabled {opacity:.55;cursor:wait}
 <section class="panel">
   <h2>Your Products</h2>
   <p>Manage your maps, update information or remove products.</p>
+
+  <div class="notice">
+    Products with purchase history cannot be permanently deleted.
+    They will be archived instead, preserving customer purchase records.
+  </div>
+
   <button id="refreshBtn" class="secondary" type="button">Refresh Products</button>
   <div id="productsList" style="margin-top:18px">Loading products...</div>
 </section>
@@ -500,7 +521,7 @@ $("productForm").addEventListener("submit",async event => {
 
     if (result.error) throw result.error;
 
-    // Database update succeeded. Old replaced files can now be removed.
+    // Remove replaced files only after the database update succeeds.
     for (const file of oldFilesToRemove) {
       try {
         await removeFile(file.bucket,file.path);
@@ -535,22 +556,70 @@ $("productForm").addEventListener("submit",async event => {
   }
 });
 
+// Recognise the specific foreign-key error caused by purchase history.
+function isPurchaseForeignKeyError(error) {
+  if (!error || error.code !== "23503") return false;
+
+  const errorText = [
+    error.message || "",
+    error.details || "",
+    error.hint || ""
+  ].join(" ");
+
+  return errorText.includes("purchases_product_id_fkey");
+}
+
 async function deleteProduct(product) {
   const confirmed = confirm(
-    "Delete this product permanently?\n\n" +
+    "Attempt to permanently delete this product?\n\n" +
     product.title +
-    "\n\nThis will also attempt to delete its uploaded files."
+    "\n\nIf purchase history exists, the product will be archived instead. " +
+    "Existing purchase records and uploaded files will be preserved."
   );
 
   if (!confirmed) return;
 
   try {
+    // First attempt permanent deletion.
     const {error} = await db.from("products")
       .delete()
       .eq("id",product.id);
 
-    if (error) throw error;
+    if (error) {
+      // A purchase record references this product: archive it instead.
+      if (isPurchaseForeignKeyError(error)) {
+        const {error: archiveError} = await db.from("products")
+          .update({status:"archived"})
+          .eq("id",product.id);
 
+        if (archiveError) {
+          throw new Error(
+            "The product has purchase history and could not be deleted. " +
+            "Archiving also failed: " + archiveError.message
+          );
+        }
+
+        if (editingProduct?.id === product.id) {
+          clearForm();
+        }
+
+        await loadProducts();
+
+        alert(
+          "Product archived successfully.\n\n" +
+          "It has purchase history, so it was hidden from the public catalogue " +
+          "instead of being permanently deleted.\n\n" +
+          "Purchase records and uploaded files have been preserved."
+        );
+
+        return;
+      }
+
+      throw error;
+    }
+
+    // The database record was deleted successfully.
+    // Now clean up its associated storage files.
     const files = [
       {bucket:"map-previews",path:previewPathFromUrl(product.preview_image_url)},
       {bucket:"pdf-maps",path:product.pdf_file_path},
@@ -573,13 +642,16 @@ async function deleteProduct(product) {
     await loadProducts();
 
     if (cleanupFailed) {
-      alert("Product record deleted, but one or more storage files could not be removed. Check Supabase Storage.");
+      alert(
+        "Product record deleted, but one or more storage files could not be removed. " +
+        "Check Supabase Storage."
+      );
     } else {
       alert("Product deleted successfully.");
     }
 
   } catch (error) {
-    alert("Could not delete product: " + error.message);
+    alert("Could not delete or archive product: " + error.message);
   }
 }
 
@@ -611,8 +683,8 @@ async function loadProducts() {
     heading.textContent = product.title;
 
     const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = product.status;
+    tag.className = "tag tag-" + (product.status || "draft");
+    tag.textContent = product.status || "draft";
 
     const details = document.createElement("p");
     details.textContent =
@@ -626,7 +698,7 @@ async function loadProducts() {
     editButton.addEventListener("click",() => startEditing(product));
 
     const deleteButton = document.createElement("button");
-    deleteButton.textContent = "Delete";
+    deleteButton.textContent = "Delete / Archive";
     deleteButton.className = "danger";
     deleteButton.addEventListener("click",() => deleteProduct(product));
 
