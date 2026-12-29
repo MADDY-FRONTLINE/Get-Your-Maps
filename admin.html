@@ -155,6 +155,8 @@ button:disabled {opacity:.55;cursor:wait}
   padding:25px;text-align:center;color:var(--muted);
   border:1px dashed var(--border);border-radius:10px
 }
+
+/* ENQUIRY STATUS LABELS */
 .tag-new {background:#34445b;color:#d4e0ef}
 .tag-under-review {background:#344b70;color:#c6dcff}
 .tag-quotation-sent {background:#594a24;color:#ffe2a0}
@@ -162,13 +164,52 @@ button:disabled {opacity:.55;cursor:wait}
 .tag-in-progress {background:#254b66;color:#b9e5ff}
 .tag-completed {background:#17533c;color:#a5f0cf}
 .tag-rejected {background:#642f38;color:#ffc0c0}
+
+/* QUOTATION MANAGEMENT */
+.quotation-box {
+  grid-column:1 / -1;
+  background:#142438;
+  border:1px solid #31516b;
+  border-radius:10px;
+  padding:17px;
+  margin-top:5px;
+}
+.quotation-box h3 {color:#75d8e8}
+.quotation-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.quotation-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+.quotation-status {
+  display:inline-block;
+  margin:8px 0;
+  padding:5px 9px;
+  background:#26364d;
+  border-radius:20px;
+  font-size:12px;
+}
+.quotation-saved {
+  background:#0b1422;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  margin-top:12px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
 @media(max-width:750px) {
   .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .enquiry-details {grid-template-columns:1fr}
 }
 @media(max-width:650px) {
   body {padding:15px}
-  .grid {grid-template-columns:1fr}
+  .grid,.quotation-grid {grid-template-columns:1fr}
   .panel {padding:17px}
   .filter-row {grid-template-columns:1fr}
 }
@@ -235,11 +276,8 @@ button:disabled {opacity:.55;cursor:wait}
   </div>
 
   <div class="filter-row">
-    <input
-      id="enquirySearch"
-      type="search"
-      placeholder="Search customer, email, study area or service..."
-    >
+    <input id="enquirySearch" type="search"
+      placeholder="Search customer, email, study area or service...">
 
     <select id="enquiryStatusFilter">
       <option value="all">All Statuses</option>
@@ -255,7 +293,6 @@ button:disabled {opacity:.55;cursor:wait}
 
   <div id="enquiriesMessage" class="status" aria-live="polite"></div>
   <div id="enquiriesList">Loading enquiries...</div>
-
 </section>
 
 <!-- PRODUCT FORM -->
@@ -417,15 +454,15 @@ let allEnquiries = [];
    GENERAL HELPERS
 -------------------------------------------------- */
 
-function message(id, text, type="") {
+function message(id,text,type="") {
   $(id).textContent = text;
   $(id).className = "status " + type;
 }
 
 function showDashboard(loggedIn) {
-  $("loginPanel").classList.toggle("hidden", loggedIn);
-  $("dashboard").classList.toggle("hidden", !loggedIn);
-  $("logoutBtn").classList.toggle("hidden", !loggedIn);
+  $("loginPanel").classList.toggle("hidden",loggedIn);
+  $("dashboard").classList.toggle("hidden",!loggedIn);
+  $("logoutBtn").classList.toggle("hidden",!loggedIn);
 }
 
 function priceValue(id) {
@@ -479,7 +516,7 @@ function formatDate(value) {
 
   if (Number.isNaN(date.getTime())) return value;
 
-  return date.toLocaleString("en-IN", {
+  return date.toLocaleString("en-IN",{
     day:"2-digit",
     month:"short",
     year:"numeric",
@@ -611,6 +648,242 @@ async function checkSession() {
 }
 
 /* --------------------------------------------------
+   QUOTATION MANAGEMENT
+-------------------------------------------------- */
+
+const QUOTATION_STATUSES = [
+  {value:"not_prepared",label:"Not Prepared"},
+  {value:"draft",label:"Draft"},
+  {value:"ready_to_send",label:"Ready to Send"},
+  {value:"sent",label:"Sent"},
+  {value:"accepted",label:"Accepted"},
+  {value:"rejected",label:"Rejected"}
+];
+
+function quotationStatusLabel(value) {
+  const item = QUOTATION_STATUSES.find(x => x.value === value);
+  return item ? item.label : "Not Prepared";
+}
+
+function addQuotationManager(parent,item) {
+  const box = document.createElement("div");
+  box.className = "quotation-box";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Quotation Management";
+
+  const currentStatus = document.createElement("div");
+  currentStatus.className = "quotation-status";
+
+  currentStatus.textContent =
+    "Quotation: " + quotationStatusLabel(item.quotation_status);
+
+  const grid = document.createElement("div");
+  grid.className = "quotation-grid";
+
+  function createField(labelText,type,value,placeholder) {
+    const wrapper = document.createElement("div");
+
+    const label = document.createElement("label");
+    label.textContent = labelText;
+
+    const input = document.createElement(type === "textarea" ? "textarea" : "input");
+
+    if (type !== "textarea") input.type = type;
+
+    input.value = value ?? "";
+
+    if (placeholder) input.placeholder = placeholder;
+
+    wrapper.append(label,input);
+    grid.appendChild(wrapper);
+
+    return input;
+  }
+
+  const amount = createField(
+    "Quotation Amount (₹) *",
+    "number",
+    item.quotation_amount,
+    "Enter project amount"
+  );
+
+  amount.min = "0";
+  amount.step = "0.01";
+
+  const validUntil = createField(
+    "Quotation Valid Until",
+    "date",
+    item.quotation_valid_until
+  );
+
+  const details = createField(
+    "Cost Breakdown / Quotation Details",
+    "textarea",
+    item.quotation_details,
+    "Example: Geological mapping ₹5,000; GIS processing ₹3,000; PDF preparation ₹1,000."
+  );
+
+  const statusWrapper = document.createElement("div");
+
+  const statusLabel = document.createElement("label");
+  statusLabel.textContent = "Quotation Status";
+
+  const status = document.createElement("select");
+
+  QUOTATION_STATUSES.forEach(optionData => {
+    const option = document.createElement("option");
+    option.value = optionData.value;
+    option.textContent = optionData.label;
+    status.appendChild(option);
+  });
+
+  status.value = item.quotation_status || "not_prepared";
+
+  statusWrapper.append(statusLabel,status);
+  grid.appendChild(statusWrapper);
+
+  const actions = document.createElement("div");
+  actions.className = "quotation-actions";
+
+  const saveButton = document.createElement("button");
+  saveButton.type = "button";
+  saveButton.textContent = "Save Quotation";
+
+  const savedPreview = document.createElement("div");
+  savedPreview.className = "quotation-saved";
+
+  function renderSavedPreview() {
+    if (item.quotation_amount === null ||
+        item.quotation_amount === undefined) {
+      savedPreview.classList.add("hidden");
+      savedPreview.textContent = "";
+      return;
+    }
+
+    savedPreview.classList.remove("hidden");
+    savedPreview.textContent =
+      "Saved Quotation: ₹" +
+      Number(item.quotation_amount).toLocaleString("en-IN",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+      }) +
+      " | Valid Until: " +
+      (item.quotation_valid_until || "Not specified") +
+      " | Status: " +
+      quotationStatusLabel(item.quotation_status) +
+      " | Last saved: " +
+      formatDate(item.quotation_created_at) +
+      (item.quotation_sent_at
+        ? " | Marked sent: " + formatDate(item.quotation_sent_at)
+        : "");
+
+    if (item.quotation_details) {
+      savedPreview.textContent +=
+        "\nDetails: " + item.quotation_details;
+    }
+  }
+
+  renderSavedPreview();
+
+  const messageBox = document.createElement("div");
+  messageBox.className = "status";
+  messageBox.setAttribute("aria-live","polite");
+
+  saveButton.addEventListener("click",async () => {
+    const quotationAmount = amount.value.trim();
+
+    if (
+      quotationAmount === "" ||
+      !Number.isFinite(Number(quotationAmount)) ||
+      Number(quotationAmount) < 0
+    ) {
+      messageBox.textContent = "Please enter a valid quotation amount.";
+      messageBox.className = "status error";
+      return;
+    }
+
+    if (status.value === "not_prepared") {
+      messageBox.textContent =
+        "Choose Draft, Ready to Send, Sent, Accepted or Rejected.";
+      messageBox.className = "status error";
+      return;
+    }
+
+    if (
+      validUntil.value &&
+      validUntil.value < new Date().toISOString().slice(0,10)
+    ) {
+      messageBox.textContent =
+        "The quotation validity date cannot be in the past.";
+      messageBox.className = "status error";
+      return;
+    }
+
+    saveButton.disabled = true;
+    messageBox.textContent = "Saving quotation...";
+    messageBox.className = "status";
+
+    const now = new Date().toISOString();
+
+    const quotationData = {
+      quotation_amount:Number(quotationAmount),
+      quotation_currency:"INR",
+      quotation_details:details.value.trim() || null,
+      quotation_valid_until:validUntil.value || null,
+      quotation_status:status.value,
+      quotation_created_at:now,
+      quotation_sent_at:
+        status.value === "sent"
+          ? (item.quotation_sent_at || now)
+          : null
+    };
+
+    try {
+      const {data,error} = await db
+        .from("custom_map_requests")
+        .update(quotationData)
+        .eq("id",item.id)
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      Object.assign(item,data);
+
+      currentStatus.textContent =
+        "Quotation: " + quotationStatusLabel(item.quotation_status);
+
+      renderSavedPreview();
+
+      messageBox.textContent = "Quotation saved successfully.";
+      messageBox.className = "status success";
+
+    } catch(error) {
+      messageBox.textContent =
+        "Could not save quotation: " + error.message;
+      messageBox.className = "status error";
+
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  actions.appendChild(saveButton);
+
+  box.append(
+    heading,
+    currentStatus,
+    grid,
+    actions,
+    savedPreview,
+    messageBox
+  );
+
+  parent.appendChild(box);
+}
+
+/* --------------------------------------------------
    CUSTOM MAP ENQUIRIES
 -------------------------------------------------- */
 
@@ -715,7 +988,6 @@ function renderEnquiries() {
     const card = document.createElement("article");
     card.className = "enquiry";
 
-    /* Enquiry heading */
     const top = document.createElement("div");
     top.className = "enquiry-top";
 
@@ -735,7 +1007,6 @@ function renderEnquiries() {
 
     titleGroup.append(title,email,date);
 
-    /* Status selector */
     const statusGroup = document.createElement("div");
 
     const statusSelect = document.createElement("select");
@@ -786,7 +1057,6 @@ function renderEnquiries() {
     statusGroup.append(statusSelect,statusMessage);
     top.append(titleGroup,statusGroup);
 
-    /* Project details */
     const details = document.createElement("div");
     details.className = "enquiry-details";
 
@@ -800,7 +1070,8 @@ function renderEnquiries() {
     addDetail(details,"Reference Data Available",item.reference_data);
     addDetail(details,"Project Requirements",item.requirements);
 
-    /* Uploaded boundary files */
+    /* BOUNDARY FILES */
+
     const filesBox = document.createElement("div");
     filesBox.className = "detail-box";
 
@@ -855,7 +1126,8 @@ function renderEnquiries() {
           if (error) {
             const errorText = document.createElement("span");
             errorText.className = "hint error";
-            errorText.textContent = "Could not generate link: " + error.message;
+            errorText.textContent =
+              "Could not generate link: " + error.message;
             linkArea.appendChild(errorText);
             return;
           }
@@ -865,7 +1137,8 @@ function renderEnquiries() {
           anchor.href = data.signedUrl;
           anchor.target = "_blank";
           anchor.rel = "noopener noreferrer";
-          anchor.textContent = "Open / Download File (link expires in 5 minutes)";
+          anchor.textContent =
+            "Open / Download File (link expires in 5 minutes)";
 
           linkArea.appendChild(anchor);
         });
@@ -878,15 +1151,16 @@ function renderEnquiries() {
     filesBox.append(filesHeading,filesContainer);
     details.appendChild(filesBox);
 
+    /* QUOTATION MANAGEMENT */
+    addQuotationManager(details,item);
+
     card.append(top,details);
     list.appendChild(card);
   });
 }
 
 $("refreshEnquiriesBtn").addEventListener("click",loadEnquiries);
-
 $("enquirySearch").addEventListener("input",renderEnquiries);
-
 $("enquiryStatusFilter").addEventListener("change",renderEnquiries);
 
 /* --------------------------------------------------
