@@ -869,7 +869,142 @@ function addQuotationManager(parent,item) {
     }
   });
 
-  actions.appendChild(saveButton);
+ 
+actions.appendChild(saveButton);
+
+// SEND QUOTATION EMAIL
+const sendButton = document.createElement("button");
+sendButton.type = "button";
+sendButton.textContent = "Send Quotation Email";
+sendButton.className = "secondary";
+
+sendButton.addEventListener("click", async () => {
+  if (
+    item.quotation_amount === null ||
+    item.quotation_amount === undefined ||
+    !Number.isFinite(Number(item.quotation_amount))
+  ) {
+    messageBox.textContent =
+      "Please save a valid quotation amount first.";
+    messageBox.className = "status error";
+    return;
+  }
+
+  if (!item.email) {
+    messageBox.textContent =
+      "Customer email address is missing.";
+    messageBox.className = "status error";
+    return;
+  }
+
+  // Ensure current edits have been saved.
+  if (
+    amount.value.trim() !== String(item.quotation_amount) ||
+    details.value.trim() !== (item.quotation_details || "") ||
+    validUntil.value !== (item.quotation_valid_until || "")
+  ) {
+    messageBox.textContent =
+      "Please save your latest quotation changes before sending.";
+    messageBox.className = "status error";
+    return;
+  }
+
+  const confirmed = confirm(
+    "Send the saved quotation to:\n" +
+    item.email +
+    "\n\nAmount: ₹" +
+    Number(item.quotation_amount).toLocaleString("en-IN")
+  );
+
+  if (!confirmed) return;
+
+  sendButton.disabled = true;
+  saveButton.disabled = true;
+
+  messageBox.textContent = "Sending quotation email...";
+  messageBox.className = "status";
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "send-enquiry-quotation",
+      {
+        body: {
+          requestId: item.id
+        }
+      }
+    );
+
+    if (error) {
+      let detail = error.message;
+
+      if (error.context && typeof error.context.json === "function") {
+        try {
+          const response = await error.context.json();
+          detail = response.error || response.message || detail;
+        } catch (_) {}
+      }
+
+      throw new Error(detail);
+    }
+
+    if (!data || !data.success) {
+      throw new Error(
+        data?.error || "The email service did not confirm delivery."
+      );
+    }
+
+    const sentAt = new Date().toISOString();
+
+    const { data: updated, error: updateError } = await db
+      .from("custom_map_requests")
+      .update({
+        quotation_status: "sent",
+        quotation_sent_at: sentAt
+      })
+      .eq("id", item.id)
+      .select()
+      .single();
+
+    if (updateError) {
+      Object.assign(item, {
+        quotation_status: "sent",
+        quotation_sent_at: sentAt
+      });
+
+      messageBox.textContent =
+        "Email accepted by Resend, but quotation status could not be updated: " +
+        updateError.message;
+      messageBox.className = "status error";
+    } else {
+      Object.assign(item, updated);
+
+      status.value = "sent";
+      currentStatus.textContent =
+        "Quotation: " + quotationStatusLabel(item.quotation_status);
+
+      renderSavedPreview();
+
+      messageBox.textContent =
+        "Quotation email sent successfully! Resend ID: " +
+        (data.emailId || "Not provided");
+
+      messageBox.className = "status success";
+    }
+
+  } catch (error) {
+    messageBox.textContent =
+      "Email sending failed: " + error.message;
+
+    messageBox.className = "status error";
+
+  } finally {
+    sendButton.disabled = false;
+    saveButton.disabled = false;
+  }
+});
+
+actions.appendChild(sendButton);
+
 
   box.append(
     heading,
