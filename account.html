@@ -19,9 +19,7 @@
   --green:#35d69a;
   --red:#ff7272;
 }
-
 *{box-sizing:border-box}
-
 body{
   margin:0;
   background:radial-gradient(ellipse at top,#102b43,var(--bg) 65%);
@@ -29,7 +27,6 @@ body{
   font-family:Arial,sans-serif;
   min-height:100vh;
 }
-
 header{
   padding:20px 6%;
   border-bottom:1px solid var(--border);
@@ -38,29 +35,16 @@ header{
   align-items:center;
   gap:15px;
 }
-
 .brand{
   color:var(--cyan);
   font-size:22px;
   font-weight:800;
   text-decoration:none;
 }
-
-header a.back{
-  color:var(--muted);
-  text-decoration:none;
-}
-
-main{
-  max-width:950px;
-  margin:45px auto;
-  padding:0 20px;
-}
-
+header a.back{color:var(--muted);text-decoration:none}
+main{max-width:950px;margin:45px auto;padding:0 20px}
 h1{font-size:32px;margin-bottom:8px}
-
 .subtitle{color:var(--muted);line-height:1.6}
-
 .panel{
   background:rgba(16,31,48,.95);
   border:1px solid var(--border);
@@ -68,170 +52,77 @@ h1{font-size:32px;margin-bottom:8px}
   padding:26px;
   margin-top:24px;
 }
-
 .tabs{display:flex;gap:10px;margin-bottom:22px}
-
 .tab{
-  flex:1;
-  padding:12px;
-  border:1px solid var(--border);
-  background:var(--panel2);
-  color:var(--text);
-  border-radius:9px;
-  cursor:pointer;
-  font-weight:700;
+  flex:1;padding:12px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);
+  border-radius:9px;cursor:pointer;font-weight:700;
 }
-
 .tab.active{background:var(--cyan);color:#061522}
-
 input{
-  width:100%;
-  padding:14px;
-  margin:8px 0 16px;
-  background:#081725;
-  border:1px solid var(--border);
-  color:white;
-  border-radius:8px;
-  font-size:15px;
+  width:100%;padding:14px;margin:8px 0 16px;
+  background:#081725;border:1px solid var(--border);
+  color:white;border-radius:8px;font-size:15px;
 }
-
 label{font-size:13px;color:var(--muted)}
-
 button{
-  border:0;
-  border-radius:8px;
-  padding:13px 18px;
-  background:var(--cyan);
-  color:#061522;
-  font-weight:800;
-  cursor:pointer;
+  border:0;border-radius:8px;padding:13px 18px;
+  background:var(--cyan);color:#061522;
+  font-weight:800;cursor:pointer;
 }
-
 button:disabled{opacity:.5;cursor:not-allowed}
-
 .secondary{
-  background:var(--panel2);
-  color:var(--text);
+  background:var(--panel2);color:var(--text);
   border:1px solid var(--border);
 }
-
 .hidden{display:none!important}
-
 .message{font-size:14px;margin-top:14px;line-height:1.5}
 .error{color:var(--red)}
 .success{color:var(--green)}
-
 .account-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;flex-wrap:wrap;
 }
-
 .profile-box{
-  margin-top:22px;
-  padding:20px;
-  background:#0b1b2b;
-  border:1px solid var(--border);
-  border-radius:12px;
+  margin-top:22px;padding:20px;background:#0b1b2b;
+  border:1px solid var(--border);border-radius:12px;
 }
-
-.profile-box h3{
-  margin:0 0 16px;
-  color:var(--cyan);
-}
-
-.profile-label{
-  font-size:12px;
-  color:var(--muted);
-  margin:15px 0 5px;
-}
-
-.profile-value{
-  margin:0;
-  overflow-wrap:anywhere;
-}
-
+.profile-box h3{margin:0 0 16px;color:var(--cyan)}
+.profile-label{font-size:12px;color:var(--muted);margin:15px 0 5px}
+.profile-value{margin:0;overflow-wrap:anywhere}
 .purchase,.quotation{
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:18px;
-  margin-top:14px;
-  background:#0b1b2b;
+  border:1px solid var(--border);border-radius:12px;
+  padding:18px;margin-top:14px;background:#0b1b2b;
 }
-
-.purchase h3,.quotation h3{
-  margin:0 0 8px;
-  font-size:18px;
-}
-
+.purchase h3,.quotation h3{margin:0 0 8px;font-size:18px}
 .purchase p,.quotation p{
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.6;
-  margin:6px 0;
-  overflow-wrap:anywhere;
+  color:var(--muted);font-size:14px;
+  line-height:1.6;margin:6px 0;overflow-wrap:anywhere;
 }
-
 .status{font-weight:800}
 .status.paid,.response-accepted{color:var(--green)}
 .status.pending,.response-awaiting{color:#ffd27a}
 .status.failed,.status.refunded,.response-rejected{color:var(--red)}
-
-.downloads{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-top:14px;
-}
-
+.downloads{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .downloads button{font-size:13px}
-
 .empty{
-  text-align:center;
-  padding:35px 15px;
-  border:1px dashed var(--border);
-  border-radius:12px;
-  color:var(--muted);
-  line-height:1.7;
+  text-align:center;padding:35px 15px;
+  border:1px dashed var(--border);border-radius:12px;
+  color:var(--muted);line-height:1.7;
 }
-
 .small{font-size:12px;color:var(--muted);line-height:1.6}
-
 .quotation-amount{
-  font-size:23px;
-  font-weight:800;
-  color:var(--cyan)!important;
-  margin:12px 0!important;
+  font-size:23px;font-weight:800;
+  color:var(--cyan)!important;margin:12px 0!important;
 }
-
 .quotation-action{
-  display:inline-block;
-  margin-top:13px;
-  padding:12px 16px;
-  background:var(--cyan);
-  color:#061522;
-  border-radius:8px;
-  font-weight:800;
-  text-decoration:none;
-  font-size:13px;
+  display:inline-block;margin-top:13px;padding:12px 16px;
+  background:var(--cyan);color:#061522;border-radius:8px;
+  font-weight:800;text-decoration:none;font-size:13px;
 }
-
 .quotation-action:hover{opacity:.85}
-
-.response-label{
-  font-weight:800;
-  margin-top:12px!important;
-}
-
-footer{
-  text-align:center;
-  color:var(--muted);
-  padding:35px 15px;
-  font-size:12px;
-}
-
+.response-label{font-weight:800;margin-top:12px!important}
+footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
 @media(max-width:600px){
   main{margin:25px auto}
   h1{font-size:26px}
@@ -262,7 +153,6 @@ footer{
   </div>
 
   <form id="loginForm">
-
     <label for="loginEmail">Email address</label>
     <input id="loginEmail" type="email" required autocomplete="email">
 
@@ -270,11 +160,9 @@ footer{
     <input id="loginPassword" type="password" required autocomplete="current-password">
 
     <button type="submit" id="loginButton">Login</button>
-
   </form>
 
   <form id="registerForm" class="hidden">
-
     <label for="fullName">Full name</label>
     <input id="fullName" type="text" required autocomplete="name">
 
@@ -285,35 +173,25 @@ footer{
     <input id="registerPassword" type="password" required minlength="8" autocomplete="new-password">
 
     <button type="submit" id="registerButton">Create Account</button>
-
   </form>
 
   <div id="authMessage" class="message"></div>
-
 </section>
 
 <section id="dashboard" class="hidden">
 
   <div class="panel">
-
     <div class="account-top">
-
       <div>
         <h2 style="margin:0 0 7px">
           Welcome, <span id="customerName">Customer</span>
         </h2>
-
         <p class="subtitle" id="customerEmail"></p>
       </div>
-
-      <button id="logoutButton" class="secondary" type="button">
-        Logout
-      </button>
-
+      <button id="logoutButton" class="secondary" type="button">Logout</button>
     </div>
 
     <div class="profile-box">
-
       <h3>My Profile</h3>
 
       <p class="profile-label">Full Name</p>
@@ -327,17 +205,13 @@ footer{
 
       <p class="profile-label">Customer ID</p>
       <p class="profile-value" id="profileId">—</p>
-
     </div>
-
   </div>
 
   <!-- CUSTOM QUOTATIONS -->
 
   <div class="panel">
-
     <div class="account-top">
-
       <div>
         <h2 style="margin:0">My Custom Quotations</h2>
         <p class="subtitle">
@@ -348,7 +222,6 @@ footer{
       <button id="refreshQuotationsButton" class="secondary" type="button">
         Refresh Quotations
       </button>
-
     </div>
 
     <div id="quotationMessage" class="message"></div>
@@ -358,15 +231,12 @@ footer{
       You can accept or reject a quotation after opening its details.
       Please check the quotation validity before responding.
     </p>
-
   </div>
 
   <!-- PURCHASE HISTORY -->
 
   <div class="panel">
-
     <div class="account-top">
-
       <div>
         <h2 style="margin:0">My Purchases</h2>
         <p class="subtitle">
@@ -377,7 +247,6 @@ footer{
       <button id="refreshButton" class="secondary" type="button">
         Refresh
       </button>
-
     </div>
 
     <div id="purchaseMessage" class="message"></div>
@@ -387,7 +256,6 @@ footer{
       Download links are created securely after verifying your account and paid purchase.
       Links expire after five minutes. Do not share them with others.
     </p>
-
   </div>
 
 </section>
@@ -418,6 +286,15 @@ const quotationList = document.getElementById("quotationList");
 
 let currentSession = null;
 
+// Prevent overlapping quotation requests.
+let quotationLoadInProgress = false;
+
+// Prevent stale quotation requests from updating the page.
+let quotationRequestVersion = 0;
+
+// Prevent overlapping dashboard initialization.
+let dashboardInitializationInProgress = false;
+
 
 // SAFE RETURN DESTINATION
 
@@ -426,13 +303,11 @@ function getSafeNextPage(){
   const params = new URLSearchParams(window.location.search);
   const next = params.get("next");
 
-  // Only allow this exact same-site destination.
   if(next === "custom-mapping.html"){
     return "custom-mapping.html";
   }
 
   return null;
-
 }
 
 function redirectAfterAuthentication(session){
@@ -445,7 +320,6 @@ function redirectAfterAuthentication(session){
   }
 
   return false;
-
 }
 
 function getEmailConfirmationRedirect(){
@@ -462,7 +336,6 @@ function getEmailConfirmationRedirect(){
   }
 
   return redirectURL.toString();
-
 }
 
 
@@ -484,7 +357,6 @@ function formatDate(value){
     month:"long",
     year:"numeric"
   });
-
 }
 
 function showLogin(){
@@ -562,7 +434,6 @@ document.getElementById("registerForm").addEventListener("submit",async(event)=>
         "Registration submitted. Please check your email and confirm your account. After confirmation, you will be returned to your requested page if you started from Custom Mapping.",
         "success"
       );
-
     }
 
   }catch(error){
@@ -572,7 +443,6 @@ document.getElementById("registerForm").addEventListener("submit",async(event)=>
   }finally{
 
     button.disabled=false;
-
   }
 
 });
@@ -614,51 +484,70 @@ document.getElementById("loginForm").addEventListener("submit",async(event)=>{
   }finally{
 
     button.disabled=false;
-
   }
 
 });
 
 
-// CUSTOMER DASHBOARD
+// CUSTOMER DASHBOARD — PREVENT DUPLICATE INITIALIZATION
 
 async function showDashboard(session){
 
   if(!session) return;
 
-  // Return to the requested page only when a valid next parameter exists.
   if(redirectAfterAuthentication(session)){
     return;
   }
 
+  // Prevent the same user from initializing the dashboard repeatedly.
+  if(
+    currentSession?.user?.id === session.user.id &&
+    !dashboard.classList.contains("hidden")
+  ){
+    return;
+  }
+
+  // Prevent simultaneous dashboard initialization.
+  if(dashboardInitializationInProgress){
+    return;
+  }
+
+  dashboardInitializationInProgress=true;
   currentSession=session;
 
   authPanel.classList.add("hidden");
   dashboard.classList.remove("hidden");
 
-  const {data,error}=await supabaseClient.auth.getUser();
+  try{
 
-  const user=(!error && data.user) ? data.user : session.user;
+    const {data,error}=await supabaseClient.auth.getUser();
 
-  const name=user.user_metadata?.full_name || "Customer";
+    const user=(!error && data.user) ? data.user : session.user;
 
-  document.getElementById("customerName").textContent=name;
-  document.getElementById("customerEmail").textContent=user.email || "";
+    const name=user.user_metadata?.full_name || "Customer";
 
-  document.getElementById("profileName").textContent=name;
-  document.getElementById("profileEmail").textContent=user.email || "Not available";
+    document.getElementById("customerName").textContent=name;
+    document.getElementById("customerEmail").textContent=user.email || "";
 
-  document.getElementById("profileCreated").textContent=
-    user.created_at
-      ? formatDate(user.created_at)
-      : "Not available";
+    document.getElementById("profileName").textContent=name;
+    document.getElementById("profileEmail").textContent=user.email || "Not available";
 
-  document.getElementById("profileId").textContent=user.id || "Not available";
+    document.getElementById("profileCreated").textContent=
+      user.created_at
+        ? formatDate(user.created_at)
+        : "Not available";
 
-  await Promise.all([
-    loadPurchases(),
-    loadQuotations()
-  ]);
+    document.getElementById("profileId").textContent=user.id || "Not available";
+
+    await Promise.all([
+      loadPurchases(),
+      loadQuotations()
+    ]);
+
+  }finally{
+
+    dashboardInitializationInProgress=false;
+  }
 
 }
 
@@ -666,19 +555,30 @@ function showLoggedOut(){
 
   currentSession=null;
 
+  // Invalidate any quotation request started by the previous session.
+  quotationRequestVersion++;
+  quotationLoadInProgress=false;
+
   dashboard.classList.add("hidden");
   authPanel.classList.remove("hidden");
 
   showLogin();
-
 }
 
 
-// LOAD CUSTOMER QUOTATIONS
+// LOAD CUSTOMER QUOTATIONS — DUPLICATE PROTECTION
 
 async function loadQuotations(){
 
   if(!currentSession) return;
+
+  // Do not allow simultaneous requests to append duplicate cards.
+  if(quotationLoadInProgress) return;
+
+  quotationLoadInProgress=true;
+
+  const requestVersion=++quotationRequestVersion;
+  const requestedUserId=currentSession.user.id;
 
   quotationList.innerHTML="";
   showMessage(quotationMessage,"Loading your quotations...");
@@ -695,6 +595,15 @@ async function loadQuotations(){
       }
     );
 
+    // Ignore results from an outdated request or logged-out session.
+    if(
+      requestVersion!==quotationRequestVersion ||
+      !currentSession ||
+      currentSession.user.id!==requestedUserId
+    ){
+      return;
+    }
+
     if(error){
 
       let detail=error.message || "Unable to load quotations.";
@@ -709,14 +618,29 @@ async function loadQuotations(){
       }
 
       throw new Error(detail);
-
     }
 
     if(!data || !data.success){
       throw new Error(data?.error || "Unable to retrieve your quotations.");
     }
 
-    const quotations=data.quotations || [];
+    // Remove duplicate quotation records using their unique database ID.
+    const seenQuotationIds=new Set();
+
+    const quotations=(Array.isArray(data.quotations) ? data.quotations : [])
+      .filter(item=>{
+
+        if(!item || !item.id) return false;
+
+        const quotationId=String(item.id);
+
+        if(seenQuotationIds.has(quotationId)){
+          return false;
+        }
+
+        seenQuotationIds.add(quotationId);
+        return true;
+      });
 
     if(quotations.length===0){
 
@@ -732,7 +656,6 @@ async function loadQuotations(){
         </div>`;
 
       return;
-
     }
 
     showMessage(quotationMessage,"");
@@ -755,19 +678,18 @@ async function loadQuotations(){
         const organization=document.createElement("p");
         organization.textContent="Organization: "+item.organization;
         card.appendChild(organization);
-
       }
 
       if(item.output_formats){
 
         const formats=document.createElement("p");
+
         const value=Array.isArray(item.output_formats)
           ? item.output_formats.join(", ")
           : item.output_formats;
 
         formats.textContent="Output formats: "+value;
         card.appendChild(formats);
-
       }
 
       if(item.map_scale){
@@ -775,7 +697,6 @@ async function loadQuotations(){
         const scale=document.createElement("p");
         scale.textContent="Map scale: "+item.map_scale;
         card.appendChild(scale);
-
       }
 
       if(item.resolution){
@@ -783,7 +704,6 @@ async function loadQuotations(){
         const resolution=document.createElement("p");
         resolution.textContent="Resolution: "+item.resolution;
         card.appendChild(resolution);
-
       }
 
       const amount=document.createElement("p");
@@ -807,7 +727,6 @@ async function loadQuotations(){
         const details=document.createElement("p");
         details.textContent="Quotation details: "+item.quotation_details;
         card.appendChild(details);
-
       }
 
       const sent=document.createElement("p");
@@ -833,7 +752,6 @@ async function loadQuotations(){
 
         responseLine.classList.add("response-awaiting");
         responseLine.textContent="Your response: AWAITING YOUR DECISION";
-
       }
 
       card.appendChild(responseLine);
@@ -843,7 +761,6 @@ async function loadQuotations(){
         const responseDate=document.createElement("p");
         responseDate.textContent="Response date: "+formatDate(item.customer_response_at);
         card.appendChild(responseDate);
-
       }
 
       const action=document.createElement("a");
@@ -857,11 +774,13 @@ async function loadQuotations(){
 
       card.appendChild(action);
 
+      // Append each unique quotation only once.
       quotationList.appendChild(card);
-
     }
 
   }catch(error){
+
+    if(requestVersion!==quotationRequestVersion) return;
 
     showMessage(
       quotationMessage,
@@ -876,7 +795,10 @@ async function loadQuotations(){
 
   }finally{
 
-    button.disabled=false;
+    if(requestVersion===quotationRequestVersion){
+      quotationLoadInProgress=false;
+      button.disabled=false;
+    }
 
   }
 
@@ -967,7 +889,6 @@ async function loadPurchases(){
       const category=document.createElement("p");
       category.textContent="Category: "+product.category;
       card.appendChild(category);
-
     }
 
     const statusLine=document.createElement("p");
@@ -997,11 +918,9 @@ async function loadPurchases(){
       note.className="small";
       note.textContent="Downloads become available after payment is confirmed.";
       card.appendChild(note);
-
     }
 
     purchaseList.appendChild(card);
-
   }
 
 }
@@ -1071,7 +990,6 @@ async function requestDownload(purchase,button){
       document.body.appendChild(link);
       link.click();
       link.remove();
-
     });
 
     showMessage(
@@ -1088,7 +1006,6 @@ async function requestDownload(purchase,button){
 
     button.textContent="Try Download Again";
     button.disabled=false;
-
   }
 
 }
