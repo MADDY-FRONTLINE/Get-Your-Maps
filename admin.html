@@ -203,6 +203,46 @@ button:disabled {opacity:.55;cursor:wait}
   line-height:1.6;
   overflow-wrap:anywhere;
 }
+
+/* CUSTOMER QUOTATION RESPONSE */
+.customer-response-box {
+  background:#0b1422;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:13px;
+  margin:12px 0;
+  line-height:1.6;
+}
+.customer-response-label {
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:5px;
+}
+.customer-response-value {
+  display:inline-block;
+  padding:5px 11px;
+  border-radius:20px;
+  font-size:13px;
+  font-weight:bold;
+}
+.response-awaiting {
+  background:#594a24;
+  color:#ffe2a0;
+}
+.response-accepted {
+  background:#174d3e;
+  color:#a5f0cf;
+}
+.response-rejected {
+  background:#642f38;
+  color:#ffc0c0;
+}
+.customer-response-date {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:8px;
+}
+
 @media(max-width:750px) {
   .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .enquiry-details {grid-template-columns:1fr}
@@ -678,6 +718,48 @@ function addQuotationManager(parent,item) {
   currentStatus.textContent =
     "Quotation: " + quotationStatusLabel(item.quotation_status);
 
+  /* CUSTOMER RESPONSE DISPLAY */
+
+  const responseBox = document.createElement("div");
+  responseBox.className = "customer-response-box";
+
+  const responseHeading = document.createElement("div");
+  responseHeading.className = "customer-response-label";
+  responseHeading.textContent = "Customer Response";
+
+  const responseValue = document.createElement("span");
+  responseValue.className = "customer-response-value";
+
+  const customerResponse =
+    item.customer_response || "awaiting_response";
+
+  if (customerResponse === "accepted") {
+    responseValue.textContent = "Accepted";
+    responseValue.classList.add("response-accepted");
+
+  } else if (customerResponse === "rejected") {
+    responseValue.textContent = "Rejected";
+    responseValue.classList.add("response-rejected");
+
+  } else {
+    responseValue.textContent = "Awaiting Response";
+    responseValue.classList.add("response-awaiting");
+  }
+
+  const responseDate = document.createElement("div");
+  responseDate.className = "customer-response-date";
+
+  responseDate.textContent =
+    customerResponse === "awaiting_response"
+      ? "The customer has not responded yet."
+      : "Responded on: " + formatDate(item.customer_response_at);
+
+  responseBox.append(
+    responseHeading,
+    responseValue,
+    responseDate
+  );
+
   const grid = document.createElement("div");
   grid.className = "quotation-grid";
 
@@ -869,146 +951,145 @@ function addQuotationManager(parent,item) {
     }
   });
 
- 
-actions.appendChild(saveButton);
+  actions.appendChild(saveButton);
 
-// SEND QUOTATION EMAIL
-const sendButton = document.createElement("button");
-sendButton.type = "button";
-sendButton.textContent = "Send Quotation Email";
-sendButton.className = "secondary";
+  // SEND QUOTATION EMAIL
+  const sendButton = document.createElement("button");
+  sendButton.type = "button";
+  sendButton.textContent = "Send Quotation Email";
+  sendButton.className = "secondary";
 
-sendButton.addEventListener("click", async () => {
-  if (
-    item.quotation_amount === null ||
-    item.quotation_amount === undefined ||
-    !Number.isFinite(Number(item.quotation_amount))
-  ) {
-    messageBox.textContent =
-      "Please save a valid quotation amount first.";
-    messageBox.className = "status error";
-    return;
-  }
+  sendButton.addEventListener("click", async () => {
+    if (
+      item.quotation_amount === null ||
+      item.quotation_amount === undefined ||
+      !Number.isFinite(Number(item.quotation_amount))
+    ) {
+      messageBox.textContent =
+        "Please save a valid quotation amount first.";
+      messageBox.className = "status error";
+      return;
+    }
 
-  if (!item.email) {
-    messageBox.textContent =
-      "Customer email address is missing.";
-    messageBox.className = "status error";
-    return;
-  }
+    if (!item.email) {
+      messageBox.textContent =
+        "Customer email address is missing.";
+      messageBox.className = "status error";
+      return;
+    }
 
-  // Ensure current edits have been saved.
-  if (
-    amount.value.trim() !== String(item.quotation_amount) ||
-    details.value.trim() !== (item.quotation_details || "") ||
-    validUntil.value !== (item.quotation_valid_until || "")
-  ) {
-    messageBox.textContent =
-      "Please save your latest quotation changes before sending.";
-    messageBox.className = "status error";
-    return;
-  }
+    // Ensure current edits have been saved.
+    if (
+      amount.value.trim() !== String(item.quotation_amount) ||
+      details.value.trim() !== (item.quotation_details || "") ||
+      validUntil.value !== (item.quotation_valid_until || "")
+    ) {
+      messageBox.textContent =
+        "Please save your latest quotation changes before sending.";
+      messageBox.className = "status error";
+      return;
+    }
 
-  const confirmed = confirm(
-    "Send the saved quotation to:\n" +
-    item.email +
-    "\n\nAmount: ₹" +
-    Number(item.quotation_amount).toLocaleString("en-IN")
-  );
-
-  if (!confirmed) return;
-
-  sendButton.disabled = true;
-  saveButton.disabled = true;
-
-  messageBox.textContent = "Sending quotation email...";
-  messageBox.className = "status";
-
-  try {
-    const { data, error } = await db.functions.invoke(
-      "send-enquiry-quotation",
-      {
-        body: {
-          requestId: item.id
-        }
-      }
+    const confirmed = confirm(
+      "Send the saved quotation to:\n" +
+      item.email +
+      "\n\nAmount: ₹" +
+      Number(item.quotation_amount).toLocaleString("en-IN")
     );
 
-    if (error) {
-      let detail = error.message;
+    if (!confirmed) return;
 
-      if (error.context && typeof error.context.json === "function") {
-        try {
-          const response = await error.context.json();
-          detail = response.error || response.message || detail;
-        } catch (_) {}
+    sendButton.disabled = true;
+    saveButton.disabled = true;
+
+    messageBox.textContent = "Sending quotation email...";
+    messageBox.className = "status";
+
+    try {
+      const { data, error } = await db.functions.invoke(
+        "send-enquiry-quotation",
+        {
+          body: {
+            requestId: item.id
+          }
+        }
+      );
+
+      if (error) {
+        let detail = error.message;
+
+        if (error.context && typeof error.context.json === "function") {
+          try {
+            const response = await error.context.json();
+            detail = response.error || response.message || detail;
+          } catch (_) {}
+        }
+
+        throw new Error(detail);
       }
 
-      throw new Error(detail);
-    }
+      if (!data || !data.success) {
+        throw new Error(
+          data?.error || "The email service did not confirm delivery."
+        );
+      }
 
-    if (!data || !data.success) {
-      throw new Error(
-        data?.error || "The email service did not confirm delivery."
-      );
-    }
+      const sentAt = new Date().toISOString();
 
-    const sentAt = new Date().toISOString();
+      const { data: updated, error: updateError } = await db
+        .from("custom_map_requests")
+        .update({
+          quotation_status: "sent",
+          quotation_sent_at: sentAt
+        })
+        .eq("id", item.id)
+        .select()
+        .single();
 
-    const { data: updated, error: updateError } = await db
-      .from("custom_map_requests")
-      .update({
-        quotation_status: "sent",
-        quotation_sent_at: sentAt
-      })
-      .eq("id", item.id)
-      .select()
-      .single();
+      if (updateError) {
+        Object.assign(item, {
+          quotation_status: "sent",
+          quotation_sent_at: sentAt
+        });
 
-    if (updateError) {
-      Object.assign(item, {
-        quotation_status: "sent",
-        quotation_sent_at: sentAt
-      });
+        messageBox.textContent =
+          "Email accepted by Resend, but quotation status could not be updated: " +
+          updateError.message;
+        messageBox.className = "status error";
+      } else {
+        Object.assign(item, updated);
 
+        status.value = "sent";
+        currentStatus.textContent =
+          "Quotation: " + quotationStatusLabel(item.quotation_status);
+
+        renderSavedPreview();
+
+        messageBox.textContent =
+          "Quotation email sent successfully! Resend ID: " +
+          (data.emailId || "Not provided");
+
+        messageBox.className = "status success";
+      }
+
+    } catch (error) {
       messageBox.textContent =
-        "Email accepted by Resend, but quotation status could not be updated: " +
-        updateError.message;
+        "Email sending failed: " + error.message;
+
       messageBox.className = "status error";
-    } else {
-      Object.assign(item, updated);
 
-      status.value = "sent";
-      currentStatus.textContent =
-        "Quotation: " + quotationStatusLabel(item.quotation_status);
-
-      renderSavedPreview();
-
-      messageBox.textContent =
-        "Quotation email sent successfully! Resend ID: " +
-        (data.emailId || "Not provided");
-
-      messageBox.className = "status success";
+    } finally {
+      sendButton.disabled = false;
+      saveButton.disabled = false;
     }
+  });
 
-  } catch (error) {
-    messageBox.textContent =
-      "Email sending failed: " + error.message;
-
-    messageBox.className = "status error";
-
-  } finally {
-    sendButton.disabled = false;
-    saveButton.disabled = false;
-  }
-});
-
-actions.appendChild(sendButton);
-
+  actions.appendChild(sendButton);
 
   box.append(
     heading,
     currentStatus,
+    responseBox,
     grid,
     actions,
     savedPreview,
