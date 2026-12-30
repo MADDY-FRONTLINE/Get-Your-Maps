@@ -418,6 +418,54 @@ const quotationList = document.getElementById("quotationList");
 
 let currentSession = null;
 
+
+// SAFE RETURN DESTINATION
+
+function getSafeNextPage(){
+
+  const params = new URLSearchParams(window.location.search);
+  const next = params.get("next");
+
+  // Only allow this exact same-site destination.
+  if(next === "custom-mapping.html"){
+    return "custom-mapping.html";
+  }
+
+  return null;
+
+}
+
+function redirectAfterAuthentication(session){
+
+  const nextPage = getSafeNextPage();
+
+  if(session && nextPage){
+    window.location.replace(nextPage);
+    return true;
+  }
+
+  return false;
+
+}
+
+function getEmailConfirmationRedirect(){
+
+  const nextPage = getSafeNextPage();
+
+  const redirectURL = new URL(
+    window.location.pathname,
+    window.location.origin
+  );
+
+  if(nextPage){
+    redirectURL.searchParams.set("next",nextPage);
+  }
+
+  return redirectURL.toString();
+
+}
+
+
 function showMessage(element,message,type=""){
   element.textContent=message;
   element.className="message "+type;
@@ -482,22 +530,40 @@ document.getElementById("registerForm").addEventListener("submit",async(event)=>
 
   try{
 
-    const {error}=await supabaseClient.auth.signUp({
+    const {data,error}=await supabaseClient.auth.signUp({
       email,
       password,
       options:{
         data:{full_name:fullName},
-        emailRedirectTo:window.location.origin+window.location.pathname
+        emailRedirectTo:getEmailConfirmationRedirect()
       }
     });
 
     if(error) throw error;
 
-    showMessage(
-      authMessage,
-      "Registration submitted. Please check your email and confirm your account before logging in.",
-      "success"
-    );
+    if(data.session){
+
+      showMessage(
+        authMessage,
+        "Your account has been created successfully. Redirecting...",
+        "success"
+      );
+
+      if(redirectAfterAuthentication(data.session)){
+        return;
+      }
+
+      await showDashboard(data.session);
+
+    }else{
+
+      showMessage(
+        authMessage,
+        "Registration submitted. Please check your email and confirm your account. After confirmation, you will be returned to your requested page if you started from Custom Mapping.",
+        "success"
+      );
+
+    }
 
   }catch(error){
 
@@ -528,12 +594,18 @@ document.getElementById("loginForm").addEventListener("submit",async(event)=>{
 
   try{
 
-    const {error}=await supabaseClient.auth.signInWithPassword({
+    const {data,error}=await supabaseClient.auth.signInWithPassword({
       email,
       password
     });
 
     if(error) throw error;
+
+    if(redirectAfterAuthentication(data.session)){
+      return;
+    }
+
+    await showDashboard(data.session);
 
   }catch(error){
 
@@ -551,6 +623,13 @@ document.getElementById("loginForm").addEventListener("submit",async(event)=>{
 // CUSTOMER DASHBOARD
 
 async function showDashboard(session){
+
+  if(!session) return;
+
+  // Return to the requested page only when a valid next parameter exists.
+  if(redirectAfterAuthentication(session)){
+    return;
+  }
 
   currentSession=session;
 
