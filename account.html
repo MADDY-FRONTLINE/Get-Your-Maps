@@ -122,7 +122,78 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 .quotation-action:hover{opacity:.85}
 .response-label{font-weight:800;margin-top:12px!important}
+
+/* CUSTOMER PROJECT PROGRESS */
+
+.customer-progress{
+  margin-top:20px;
+  padding:18px;
+  background:#10263a;
+  border:1px solid #28506a;
+  border-radius:12px;
+}
+.customer-progress h4{
+  margin:0 0 14px;
+  color:var(--cyan);
+  font-size:16px;
+}
+.progress-stage{
+  font-size:15px;
+  font-weight:800;
+  color:var(--text);
+  margin-bottom:8px;
+}
+.progress-percent{
+  color:var(--cyan);
+  font-size:14px;
+  font-weight:800;
+}
+.progress-track{
+  width:100%;
+  height:11px;
+  background:#071321;
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0 15px;
+  border:1px solid var(--border);
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,#19d4e8,#35d69a);
+  border-radius:20px;
+  transition:width .4s ease;
+}
+.progress-note{
+  color:var(--text)!important;
+  font-size:14px!important;
+  line-height:1.7!important;
+  white-space:pre-wrap;
+  margin-top:12px!important;
+}
+.progress-detail{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin-top:8px;
+}
+.progress-empty{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+.progress-loading{
+  color:var(--muted);
+  font-size:13px;
+}
+.progress-completed{
+  color:var(--green);
+}
+.progress-on-hold{
+  color:#ffd27a;
+}
+
 footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
+
 @media(max-width:600px){
   main{margin:25px auto}
   h1{font-size:26px}
@@ -285,14 +356,8 @@ const quotationMessage = document.getElementById("quotationMessage");
 const quotationList = document.getElementById("quotationList");
 
 let currentSession = null;
-
-// Prevent overlapping quotation requests.
 let quotationLoadInProgress = false;
-
-// Prevent stale quotation requests from updating the page.
 let quotationRequestVersion = 0;
-
-// Prevent overlapping dashboard initialization.
 let dashboardInitializationInProgress = false;
 
 
@@ -356,6 +421,23 @@ function formatDate(value){
     day:"numeric",
     month:"long",
     year:"numeric"
+  });
+}
+
+function formatDateTime(value){
+
+  if(!value) return "Not specified";
+
+  const date=new Date(value);
+
+  if(Number.isNaN(date.getTime())) return "Not specified";
+
+  return date.toLocaleString("en-IN",{
+    day:"numeric",
+    month:"short",
+    year:"numeric",
+    hour:"2-digit",
+    minute:"2-digit"
   });
 }
 
@@ -489,7 +571,7 @@ document.getElementById("loginForm").addEventListener("submit",async(event)=>{
 });
 
 
-// CUSTOMER DASHBOARD — PREVENT DUPLICATE INITIALIZATION
+// CUSTOMER DASHBOARD
 
 async function showDashboard(session){
 
@@ -499,7 +581,6 @@ async function showDashboard(session){
     return;
   }
 
-  // Prevent the same user from initializing the dashboard repeatedly.
   if(
     currentSession?.user?.id === session.user.id &&
     !dashboard.classList.contains("hidden")
@@ -507,7 +588,6 @@ async function showDashboard(session){
     return;
   }
 
-  // Prevent simultaneous dashboard initialization.
   if(dashboardInitializationInProgress){
     return;
   }
@@ -555,7 +635,6 @@ function showLoggedOut(){
 
   currentSession=null;
 
-  // Invalidate any quotation request started by the previous session.
   quotationRequestVersion++;
   quotationLoadInProgress=false;
 
@@ -566,13 +645,179 @@ function showLoggedOut(){
 }
 
 
-// LOAD CUSTOMER QUOTATIONS — DUPLICATE PROTECTION
+// PROJECT PROGRESS — CUSTOMER VIEW
+
+const PROJECT_STAGES = {
+  project_accepted:"Project Accepted",
+  data_collection:"Data Collection",
+  gis_processing:"GIS Processing",
+  quality_check:"Quality Checking",
+  final_preparation:"Final Preparation",
+  completed:"Completed",
+  on_hold:"On Hold"
+};
+
+
+async function loadCustomerProjectProgress(requestId,container){
+
+  if(!currentSession || !requestId || !container) return;
+
+  const requestedUserId=currentSession.user.id;
+
+  container.innerHTML=`
+    <div class="progress-loading">
+      Loading project progress...
+    </div>`;
+
+  try{
+
+    // Only retrieve updates for this quotation/request.
+    // Admin-only updates are excluded by the visibility filter.
+
+    const {data:updates,error}=await supabaseClient
+      .from("custom_map_progress_updates")
+      .select("id,stage,progress_percent,update_note,expected_completion_date,is_customer_visible,created_at")
+      .eq("request_id",requestId)
+      .eq("is_customer_visible",true)
+      .order("created_at",{ascending:false});
+
+    if(
+      !currentSession ||
+      currentSession.user.id!==requestedUserId
+    ){
+      return;
+    }
+
+    if(error){
+      throw error;
+    }
+
+    if(!updates || updates.length===0){
+
+      container.innerHTML=`
+        <h4>Project Progress</h4>
+        <div class="progress-empty">
+          No progress updates have been shared yet.
+          Once your project progress is updated, it will appear here.
+        </div>`;
+
+      return;
+    }
+
+    // The newest customer-visible update is displayed first.
+    const latest=updates[0];
+
+    const stageName=
+      PROJECT_STAGES[latest.stage] ||
+      String(latest.stage || "Project Update")
+        .replaceAll("_"," ")
+        .replace(/\b\w/g,char=>char.toUpperCase());
+
+    const numericProgress=Number(latest.progress_percent);
+
+    const progress=Number.isFinite(numericProgress)
+      ? Math.min(100,Math.max(0,numericProgress))
+      : 0;
+
+    const heading=document.createElement("h4");
+    heading.textContent="Project Progress";
+
+    const stage=document.createElement("div");
+    stage.className="progress-stage";
+
+    if(latest.stage==="completed"){
+      stage.classList.add("progress-completed");
+    }
+
+    if(latest.stage==="on_hold"){
+      stage.classList.add("progress-on-hold");
+    }
+
+    stage.textContent=stageName;
+
+    const percent=document.createElement("div");
+    percent.className="progress-percent";
+    percent.textContent=progress+"% Complete";
+
+    const track=document.createElement("div");
+    track.className="progress-track";
+    track.setAttribute("role","progressbar");
+    track.setAttribute("aria-valuemin","0");
+    track.setAttribute("aria-valuemax","100");
+    track.setAttribute("aria-valuenow",String(progress));
+    track.setAttribute("aria-label","Project completion");
+
+    const fill=document.createElement("div");
+    fill.className="progress-fill";
+    fill.style.width=progress+"%";
+
+    track.appendChild(fill);
+
+    container.innerHTML="";
+    container.appendChild(heading);
+    container.appendChild(stage);
+    container.appendChild(percent);
+    container.appendChild(track);
+
+    if(latest.update_note){
+
+      const note=document.createElement("p");
+      note.className="progress-note";
+      note.textContent=latest.update_note;
+      container.appendChild(note);
+    }
+
+    if(latest.expected_completion_date){
+
+      const expected=document.createElement("div");
+      expected.className="progress-detail";
+      expected.textContent=
+        "Expected completion: "+
+        formatDate(latest.expected_completion_date);
+
+      container.appendChild(expected);
+    }
+
+    const updated=document.createElement("div");
+    updated.className="progress-detail";
+    updated.textContent=
+      "Last updated: "+formatDateTime(latest.created_at);
+
+    container.appendChild(updated);
+
+    // Show the number of updates shared with the customer.
+    if(updates.length>1){
+
+      const history=document.createElement("div");
+      history.className="progress-detail";
+      history.textContent=
+        updates.length+" customer-visible progress updates available.";
+
+      container.appendChild(history);
+    }
+
+  }catch(error){
+
+    console.error("Customer project progress error:",error);
+
+    container.innerHTML=`
+      <h4>Project Progress</h4>
+      <div class="progress-empty">
+        Project progress is temporarily unavailable.
+        Please try refreshing your quotations later.
+      </div>`;
+
+  }
+
+}
+
+
+// LOAD CUSTOMER QUOTATIONS
 
 async function loadQuotations(){
 
   if(!currentSession) return;
 
-  // Do not allow simultaneous requests to append duplicate cards.
   if(quotationLoadInProgress) return;
 
   quotationLoadInProgress=true;
@@ -595,7 +840,6 @@ async function loadQuotations(){
       }
     );
 
-    // Ignore results from an outdated request or logged-out session.
     if(
       requestVersion!==quotationRequestVersion ||
       !currentSession ||
@@ -624,7 +868,6 @@ async function loadQuotations(){
       throw new Error(data?.error || "Unable to retrieve your quotations.");
     }
 
-    // Remove duplicate quotation records using their unique database ID.
     const seenQuotationIds=new Set();
 
     const quotations=(Array.isArray(data.quotations) ? data.quotations : [])
@@ -763,6 +1006,18 @@ async function loadQuotations(){
         card.appendChild(responseDate);
       }
 
+      // CUSTOMER PROJECT PROGRESS SECTION
+
+      const progressBox=document.createElement("div");
+      progressBox.className="customer-progress";
+
+      card.appendChild(progressBox);
+
+      // item.id is the custom mapping request ID returned
+      // by the customer quotations function.
+
+      loadCustomerProjectProgress(item.id,progressBox);
+
       const action=document.createElement("a");
       action.className="quotation-action";
       action.href="quotation.html?id="+encodeURIComponent(item.id);
@@ -774,7 +1029,6 @@ async function loadQuotations(){
 
       card.appendChild(action);
 
-      // Append each unique quotation only once.
       quotationList.appendChild(card);
     }
 
