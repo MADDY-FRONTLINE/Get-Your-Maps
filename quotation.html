@@ -1,0 +1,663 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Quotation | Get Your Map</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg:#071321;
+  --panel:#101f30;
+  --panel2:#14283b;
+  --cyan:#19d4e8;
+  --text:#edf7ff;
+  --muted:#9bb0c4;
+  --border:#294158;
+  --green:#35d69a;
+  --red:#ff7272;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(ellipse at top,#102b43,var(--bg) 65%);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header{
+  padding:20px 6%;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+
+.brand{
+  color:var(--cyan);
+  font-size:22px;
+  font-weight:800;
+  text-decoration:none;
+}
+
+.back{
+  color:var(--muted);
+  text-decoration:none;
+}
+
+main{
+  max-width:850px;
+  margin:45px auto;
+  padding:0 20px;
+}
+
+h1{font-size:30px;margin-bottom:8px}
+
+.subtitle{
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.panel{
+  background:rgba(16,31,48,.96);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:28px;
+  margin-top:24px;
+}
+
+.section-title{
+  color:var(--cyan);
+  font-size:18px;
+  margin:0 0 16px;
+}
+
+.detail{
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.detail:last-child{border-bottom:0}
+
+.detail-label{
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:6px;
+}
+
+.detail-value{
+  font-size:15px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+.amount{
+  font-size:32px;
+  font-weight:800;
+  color:var(--cyan);
+  margin:10px 0;
+}
+
+.validity{
+  color:#ffd27a;
+  font-size:14px;
+  line-height:1.6;
+}
+
+.actions{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:25px;
+}
+
+button{
+  padding:14px 20px;
+  border:0;
+  border-radius:8px;
+  font-weight:800;
+  cursor:pointer;
+  font-size:14px;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.accept{
+  background:var(--green);
+  color:#061522;
+}
+
+.reject{
+  background:#ff7272;
+  color:#240606;
+}
+
+.secondary{
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+
+.message{
+  margin-top:15px;
+  line-height:1.6;
+  font-size:14px;
+}
+
+.error{color:var(--red)}
+.success{color:var(--green)}
+
+.status{
+  padding:13px 15px;
+  border-radius:9px;
+  margin-top:18px;
+  font-weight:800;
+  font-size:14px;
+  line-height:1.6;
+  background:#0b1b2b;
+  border:1px solid var(--border);
+}
+
+.status.accepted{color:var(--green)}
+.status.rejected{color:var(--red)}
+.status.pending{color:#ffd27a}
+
+.empty{
+  padding:30px 15px;
+  text-align:center;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.small{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:35px 15px;
+  font-size:12px;
+}
+
+.hidden{display:none!important}
+
+@media(max-width:600px){
+  main{margin:25px auto}
+  h1{font-size:25px}
+  .panel{padding:19px}
+  .amount{font-size:27px}
+  .actions button{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="brand" href="index.html">GET YOUR MAP</a>
+  <a class="back" href="account.html">← My Account</a>
+</header>
+
+<main>
+
+<h1>Custom Mapping Quotation</h1>
+
+<p class="subtitle">
+  Review your custom mapping project quotation and submit your decision.
+</p>
+
+<section id="loadingPanel" class="panel">
+  <p class="subtitle">Loading your quotation...</p>
+</section>
+
+<section id="loginPanel" class="panel hidden">
+  <h2>Login Required</h2>
+  <p class="subtitle">
+    Please log in to your Get Your Map account to view this quotation.
+  </p>
+  <a href="account.html" style="color:var(--cyan)">
+    Go to My Account →
+  </a>
+</section>
+
+<section id="quotationPanel" class="panel hidden">
+
+  <h2 class="section-title">Project Information</h2>
+
+  <div id="projectDetails"></div>
+
+  <div style="margin-top:25px">
+    <h2 class="section-title">Quotation Amount</h2>
+    <div class="amount" id="quotationAmount">—</div>
+    <p class="validity" id="quotationValidity"></p>
+  </div>
+
+  <div id="quotationNotesBox" class="hidden" style="margin-top:25px">
+    <h2 class="section-title">Quotation Details & Terms</h2>
+    <div class="detail-value" id="quotationNotes"></div>
+  </div>
+
+  <div id="responseStatus" class="status pending hidden"></div>
+
+  <div id="decisionSection">
+
+    <div class="actions">
+
+      <button class="accept" id="acceptButton" type="button">
+        ✓ Accept Quotation
+      </button>
+
+      <button class="reject" id="rejectButton" type="button">
+        ✕ Reject Quotation
+      </button>
+
+    </div>
+
+    <p class="small">
+      By accepting, you confirm that you agree to the quotation details
+      and amount displayed above. Payment is not collected on this page.
+    </p>
+
+  </div>
+
+  <div id="responseMessage" class="message"></div>
+
+</section>
+
+<section id="errorPanel" class="panel hidden">
+  <div class="empty">
+    <h3>Quotation unavailable</h3>
+    <p id="errorText">
+      We could not load this quotation.
+    </p>
+    <a href="account.html" style="color:var(--cyan)">
+      Return to My Account →
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  © Get Your Map | Scientific Maps & GIS Data
+</footer>
+
+<script>
+
+const SUPABASE_URL="https://oginkopyvcuptgozdyug.supabase.co";
+const SUPABASE_KEY="sb_publishable_IfhOcbQAh90OENNldtrZ-A_1dggeI_W";
+
+const supabaseClient=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loadingPanel=document.getElementById("loadingPanel");
+const loginPanel=document.getElementById("loginPanel");
+const quotationPanel=document.getElementById("quotationPanel");
+const errorPanel=document.getElementById("errorPanel");
+
+const projectDetails=document.getElementById("projectDetails");
+const responseMessage=document.getElementById("responseMessage");
+const responseStatus=document.getElementById("responseStatus");
+
+const acceptButton=document.getElementById("acceptButton");
+const rejectButton=document.getElementById("rejectButton");
+
+const requestId=new URLSearchParams(window.location.search).get("id");
+
+let currentQuotation=null;
+let currentSession=null;
+let submitting=false;
+
+
+function formatDate(value){
+
+  if(!value) return "Not specified";
+
+  const date=new Date(value);
+
+  if(Number.isNaN(date.getTime())) return "Not specified";
+
+  return date.toLocaleDateString("en-IN",{
+    day:"numeric",
+    month:"long",
+    year:"numeric"
+  });
+
+}
+
+
+function addDetail(label,value){
+
+  if(value===null || value===undefined || value==="") return;
+
+  const row=document.createElement("div");
+  row.className="detail";
+
+  const heading=document.createElement("div");
+  heading.className="detail-label";
+  heading.textContent=label;
+
+  const content=document.createElement("div");
+  content.className="detail-value";
+
+  content.textContent=Array.isArray(value)
+    ? value.join(", ")
+    : String(value);
+
+  row.appendChild(heading);
+  row.appendChild(content);
+
+  projectDetails.appendChild(row);
+
+}
+
+
+function showError(message){
+
+  loadingPanel.classList.add("hidden");
+  loginPanel.classList.add("hidden");
+  quotationPanel.classList.add("hidden");
+  errorPanel.classList.remove("hidden");
+
+  document.getElementById("errorText").textContent=message;
+
+}
+
+
+function showResponseStatus(response){
+
+  responseStatus.classList.remove("hidden");
+  responseStatus.className="status";
+
+  const decision=(response || "awaiting_response").toLowerCase();
+
+  if(decision==="accepted"){
+
+    responseStatus.classList.add("accepted");
+    responseStatus.textContent="✓ You have accepted this quotation.";
+
+    document.getElementById("decisionSection").classList.add("hidden");
+
+  }else if(decision==="rejected"){
+
+    responseStatus.classList.add("rejected");
+    responseStatus.textContent="✕ You have rejected this quotation.";
+
+    document.getElementById("decisionSection").classList.add("hidden");
+
+  }else{
+
+    responseStatus.classList.add("pending");
+    responseStatus.textContent="Awaiting your response. Please review the quotation and choose Accept or Reject.";
+
+    document.getElementById("decisionSection").classList.remove("hidden");
+
+  }
+
+}
+
+
+function displayQuotation(item){
+
+  currentQuotation=item;
+
+  loadingPanel.classList.add("hidden");
+  errorPanel.classList.add("hidden");
+  quotationPanel.classList.remove("hidden");
+
+  projectDetails.innerHTML="";
+
+  addDetail("Project / Study Area",item.study_area);
+  addDetail("Customer Name",item.customer_name);
+  addDetail("Organization",item.organization);
+  addDetail("Mapping Type",item.map_type);
+  addDetail("Output Formats",item.output_formats);
+  addDetail("Map Scale",item.map_scale);
+  addDetail("Resolution",item.resolution);
+  addDetail("Required Deadline",formatDate(item.deadline));
+
+  const amount=Number(item.quotation_amount);
+
+  document.getElementById("quotationAmount").textContent=
+    Number.isFinite(amount)
+      ? (item.quotation_currency || "INR")+" "+amount.toLocaleString("en-IN")
+      : "Amount not specified";
+
+  document.getElementById("quotationValidity").textContent=
+    "Quotation valid until: "+formatDate(item.quotation_valid_until);
+
+  const notes=item.quotation_details || "";
+
+  document.getElementById("quotationNotes").textContent=notes;
+
+  document.getElementById("quotationNotesBox").classList.toggle(
+    "hidden",
+    !notes
+  );
+
+  showResponseStatus(item.customer_response);
+
+  if(item.quotation_status!=="sent"){
+
+    document.getElementById("decisionSection").classList.add("hidden");
+
+    responseStatus.classList.remove("hidden");
+    responseStatus.className="status pending";
+    responseStatus.textContent="This quotation is not currently available for a response.";
+
+  }
+
+}
+
+
+async function loadQuotation(){
+
+  if(!requestId){
+
+    showError("No quotation ID was provided. Please open the quotation from your account.");
+    return;
+
+  }
+
+  const {data:sessionData,error:sessionError}=
+    await supabaseClient.auth.getSession();
+
+  if(sessionError){
+
+    showError(sessionError.message);
+    return;
+
+  }
+
+  currentSession=sessionData.session;
+
+  if(!currentSession){
+
+    loadingPanel.classList.add("hidden");
+    loginPanel.classList.remove("hidden");
+    return;
+
+  }
+
+  try{
+
+    const {data,error}=await supabaseClient.functions.invoke(
+      "get-customer-quotations",
+      {body:{}}
+    );
+
+    if(error){
+
+      let message=error.message || "Unable to load quotations.";
+
+      if(error.context && typeof error.context.json==="function"){
+
+        try{
+          const result=await error.context.json();
+          message=result.error || message;
+        }catch(_){}
+
+      }
+
+      throw new Error(message);
+
+    }
+
+    if(!data || !data.success){
+
+      throw new Error(data?.error || "Could not retrieve your quotation.");
+
+    }
+
+    const quotations=data.quotations || [];
+
+    const item=quotations.find(q=>q.id===requestId);
+
+    if(!item){
+
+      showError("This quotation was not found in your account. Please log in using the email address that received the quotation.");
+      return;
+
+    }
+
+    displayQuotation(item);
+
+  }catch(error){
+
+    showError(error.message);
+
+  }
+
+}
+
+
+// SUBMIT CUSTOMER DECISION
+
+async function submitDecision(decision){
+
+  if(!currentSession || !currentQuotation || submitting) return;
+
+  const confirmed=window.confirm(
+    decision==="accepted"
+      ? "Are you sure you want to ACCEPT this quotation?"
+      : "Are you sure you want to REJECT this quotation?"
+  );
+
+  if(!confirmed) return;
+
+  submitting=true;
+
+  acceptButton.disabled=true;
+  rejectButton.disabled=true;
+
+  responseMessage.className="message";
+  responseMessage.textContent="Submitting your decision...";
+
+  try{
+
+    const {data,error}=await supabaseClient.functions.invoke(
+      "respond-to-quotation",
+      {
+        body:{
+          requestId:currentQuotation.id,
+          decision:decision
+        }
+      }
+    );
+
+    if(error){
+
+      let message=error.message || "Unable to submit your response.";
+
+      if(error.context && typeof error.context.json==="function"){
+
+        try{
+          const result=await error.context.json();
+          message=result.error || message;
+        }catch(_){}
+
+      }
+
+      throw new Error(message);
+
+    }
+
+    if(!data || !data.success){
+
+      throw new Error(data?.error || "Your response could not be saved.");
+
+    }
+
+    currentQuotation.customer_response=decision;
+    currentQuotation.customer_response_at=new Date().toISOString();
+
+    showResponseStatus(decision);
+
+    responseMessage.className="message success";
+
+    responseMessage.textContent=
+      decision==="accepted"
+        ? "Your acceptance has been recorded successfully. Thank you!"
+        : "Your rejection has been recorded successfully.";
+
+  }catch(error){
+
+    responseMessage.className="message error";
+    responseMessage.textContent=error.message;
+
+    acceptButton.disabled=false;
+    rejectButton.disabled=false;
+
+  }finally{
+
+    submitting=false;
+
+  }
+
+}
+
+
+acceptButton.addEventListener("click",()=>{
+  submitDecision("accepted");
+});
+
+rejectButton.addEventListener("click",()=>{
+  submitDecision("rejected");
+});
+
+
+// INITIALIZE
+
+loadQuotation();
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+
+  if(event==="SIGNED_OUT"){
+
+    currentSession=null;
+    quotationPanel.classList.add("hidden");
+    loginPanel.classList.remove("hidden");
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
