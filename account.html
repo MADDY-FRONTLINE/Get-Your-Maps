@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +19,9 @@
   --green:#35d69a;
   --red:#ff7272;
 }
+
 *{box-sizing:border-box}
+
 body{
   margin:0;
   background:radial-gradient(ellipse at top,#102b43,var(--bg) 65%);
@@ -27,6 +29,7 @@ body{
   font-family:Arial,sans-serif;
   min-height:100vh;
 }
+
 header{
   padding:20px 6%;
   border-bottom:1px solid var(--border);
@@ -35,16 +38,22 @@ header{
   align-items:center;
   gap:15px;
 }
+
 .brand{
   color:var(--cyan);
   font-size:22px;
   font-weight:800;
   text-decoration:none;
 }
+
 header a.back{color:var(--muted);text-decoration:none}
+
 main{max-width:950px;margin:45px auto;padding:0 20px}
+
 h1{font-size:32px;margin-bottom:8px}
+
 .subtitle{color:var(--muted);line-height:1.6}
+
 .panel{
   background:rgba(16,31,48,.95);
   border:1px solid var(--border);
@@ -52,152 +61,375 @@ h1{font-size:32px;margin-bottom:8px}
   padding:26px;
   margin-top:24px;
 }
+
 .tabs{display:flex;gap:10px;margin-bottom:22px}
+
 .tab{
-  flex:1;padding:12px;border:1px solid var(--border);
-  background:var(--panel2);color:var(--text);
-  border-radius:9px;cursor:pointer;font-weight:700;
+  flex:1;
+  padding:12px;
+  border:1px solid var(--border);
+  background:var(--panel2);
+  color:var(--text);
+  border-radius:9px;
+  cursor:pointer;
+  font-weight:700;
 }
+
 .tab.active{background:var(--cyan);color:#061522}
+
 input{
-  width:100%;padding:14px;margin:8px 0 16px;
-  background:#081725;border:1px solid var(--border);
-  color:white;border-radius:8px;font-size:15px;
+  width:100%;
+  padding:14px;
+  margin:8px 0 16px;
+  background:#081725;
+  border:1px solid var(--border);
+  color:white;
+  border-radius:8px;
+  font-size:15px;
 }
+
 label{font-size:13px;color:var(--muted)}
+
 button{
-  border:0;border-radius:8px;padding:13px 18px;
-  background:var(--cyan);color:#061522;
-  font-weight:800;cursor:pointer;
+  border:0;
+  border-radius:8px;
+  padding:13px 18px;
+  background:var(--cyan);
+  color:#061522;
+  font-weight:800;
+  cursor:pointer;
 }
+
 button:disabled{opacity:.5;cursor:not-allowed}
+
 .secondary{
-  background:var(--panel2);color:var(--text);
+  background:var(--panel2);
+  color:var(--text);
   border:1px solid var(--border);
 }
+
 .hidden{display:none!important}
+
 .message{font-size:14px;margin-top:14px;line-height:1.5}
 .error{color:var(--red)}
 .success{color:var(--green)}
+
 .account-top{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:15px;flex-wrap:wrap;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
 }
+
 .profile-box{
-  margin-top:22px;padding:20px;background:#0b1b2b;
-  border:1px solid var(--border);border-radius:12px;
+  margin-top:22px;
+  padding:20px;
+  background:#0b1b2b;
+  border:1px solid var(--border);
+  border-radius:12px;
 }
+
 .profile-box h3{margin:0 0 16px;color:var(--cyan)}
+
 .profile-label{font-size:12px;color:var(--muted);margin:15px 0 5px}
 .profile-value{margin:0;overflow-wrap:anywhere}
+
 .purchase,.quotation{
-  border:1px solid var(--border);border-radius:12px;
-  padding:18px;margin-top:14px;background:#0b1b2b;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+  margin-top:14px;
+  background:#0b1b2b;
 }
+
 .purchase h3,.quotation h3{margin:0 0 8px;font-size:18px}
+
 .purchase p,.quotation p{
-  color:var(--muted);font-size:14px;
-  line-height:1.6;margin:6px 0;overflow-wrap:anywhere;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+  margin:6px 0;
+  overflow-wrap:anywhere;
 }
+
 .status{font-weight:800}
 .status.paid,.response-accepted{color:var(--green)}
 .status.pending,.response-awaiting{color:#ffd27a}
 .status.failed,.status.refunded,.response-rejected{color:var(--red)}
+
 .downloads{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .downloads button{font-size:13px}
+
 .empty{
-  text-align:center;padding:35px 15px;
-  border:1px dashed var(--border);border-radius:12px;
-  color:var(--muted);line-height:1.7;
+  text-align:center;
+  padding:35px 15px;
+  border:1px dashed var(--border);
+  border-radius:12px;
+  color:var(--muted);
+  line-height:1.7;
 }
+
 .small{font-size:12px;color:var(--muted);line-height:1.6}
+
 .quotation-amount{
-  font-size:23px;font-weight:800;
-  color:var(--cyan)!important;margin:12px 0!important;
+  font-size:23px;
+  font-weight:800;
+  color:var(--cyan)!important;
+  margin:12px 0!important;
 }
+
 .quotation-action{
-  display:inline-block;margin-top:13px;padding:12px 16px;
-  background:var(--cyan);color:#061522;border-radius:8px;
-  font-weight:800;text-decoration:none;font-size:13px;
+  display:inline-block;
+  margin-top:13px;
+  padding:12px 16px;
+  background:var(--cyan);
+  color:#061522;
+  border-radius:8px;
+  font-weight:800;
+  text-decoration:none;
+  font-size:13px;
 }
+
 .quotation-action:hover{opacity:.85}
+
 .response-label{font-weight:800;margin-top:12px!important}
 
-/* CUSTOMER PROJECT PROGRESS */
+
+/* =========================================
+   CUSTOMER PROJECT PROGRESS TIMELINE
+========================================= */
 
 .customer-progress{
   margin-top:20px;
-  padding:18px;
+  padding:20px;
   background:#10263a;
   border:1px solid #28506a;
   border-radius:12px;
 }
+
 .customer-progress h4{
-  margin:0 0 14px;
+  margin:0 0 18px;
   color:var(--cyan);
-  font-size:16px;
+  font-size:17px;
 }
+
+/* CURRENT PROJECT SUMMARY */
+
+.progress-summary{
+  padding:16px;
+  background:#0b1b2b;
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin-bottom:22px;
+}
+
+.progress-summary-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
 .progress-stage{
   font-size:15px;
   font-weight:800;
   color:var(--text);
-  margin-bottom:8px;
 }
+
 .progress-percent{
   color:var(--cyan);
-  font-size:14px;
+  font-size:15px;
   font-weight:800;
 }
+
 .progress-track{
   width:100%;
   height:11px;
   background:#071321;
   border-radius:20px;
   overflow:hidden;
-  margin:12px 0 15px;
+  margin:13px 0 10px;
   border:1px solid var(--border);
 }
+
 .progress-fill{
   height:100%;
   background:linear-gradient(90deg,#19d4e8,#35d69a);
   border-radius:20px;
   transition:width .4s ease;
 }
-.progress-note{
-  color:var(--text)!important;
-  font-size:14px!important;
-  line-height:1.7!important;
-  white-space:pre-wrap;
-  margin-top:12px!important;
-}
+
 .progress-detail{
   color:var(--muted);
   font-size:12px;
   line-height:1.7;
-  margin-top:8px;
+  margin-top:7px;
 }
-.progress-empty{
+
+.progress-completed{color:var(--green)!important}
+.progress-on-hold{color:#ffd27a!important}
+
+/* TIMELINE HISTORY */
+
+.progress-history-title{
+  font-size:14px;
+  font-weight:800;
+  color:var(--text);
+  margin:20px 0 15px;
+}
+
+.progress-timeline{
+  position:relative;
+  padding-left:27px;
+}
+
+.progress-timeline::before{
+  content:"";
+  position:absolute;
+  left:8px;
+  top:8px;
+  bottom:12px;
+  width:2px;
+  background:#294158;
+}
+
+.progress-entry{
+  position:relative;
+  padding:0 0 22px 10px;
+}
+
+.progress-entry:last-child{padding-bottom:0}
+
+.progress-dot{
+  position:absolute;
+  left:-25px;
+  top:4px;
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  background:#52677c;
+  border:2px solid #10263a;
+  box-shadow:0 0 0 2px #52677c;
+}
+
+.progress-entry.current .progress-dot{
+  background:var(--cyan);
+  box-shadow:0 0 0 3px rgba(25,212,232,.2);
+}
+
+.progress-entry.completed .progress-dot{
+  background:var(--green);
+  box-shadow:0 0 0 2px var(--green);
+}
+
+.progress-entry.hold .progress-dot{
+  background:#ffd27a;
+  box-shadow:0 0 0 2px #ffd27a;
+}
+
+.progress-entry-card{
+  background:#0b1b2b;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+}
+
+.progress-entry.current .progress-entry-card{
+  border-color:#19a9bd;
+}
+
+.progress-entry.completed .progress-entry-card{
+  border-color:#267e65;
+}
+
+.progress-entry-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.progress-entry-stage{
+  font-size:14px;
+  font-weight:800;
+  color:var(--text);
+}
+
+.progress-entry-percent{
+  color:var(--cyan);
+  font-size:13px;
+  font-weight:800;
+}
+
+.progress-entry-note{
+  color:var(--text);
+  font-size:13px;
+  line-height:1.7;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  margin:10px 0 0;
+}
+
+.progress-entry-date{
+  color:var(--muted);
+  font-size:11px;
+  margin-top:9px;
+}
+
+.progress-status{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:20px;
+  background:#19374b;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  margin-top:9px;
+}
+
+.progress-status.current{
+  color:var(--cyan);
+  background:#123c4b;
+}
+
+.progress-status.completed{
+  color:var(--green);
+  background:#123b32;
+}
+
+.progress-status.hold{
+  color:#ffd27a;
+  background:#40351e;
+}
+
+.progress-empty,.progress-loading{
   color:var(--muted);
   font-size:13px;
   line-height:1.7;
 }
-.progress-loading{
-  color:var(--muted);
-  font-size:13px;
-}
-.progress-completed{
-  color:var(--green);
-}
-.progress-on-hold{
-  color:#ffd27a;
-}
 
-footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:35px 15px;
+  font-size:12px;
+}
 
 @media(max-width:600px){
+
   main{margin:25px auto}
+
   h1{font-size:26px}
+
   .panel{padding:18px}
+
+  .customer-progress{padding:15px}
+
+  .progress-entry-card{padding:12px}
+
 }
 </style>
 </head>
@@ -212,6 +444,7 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
 <main>
 
 <h1>My Account</h1>
+
 <p class="subtitle">
   Manage your account, custom mapping quotations and purchased maps.
 </p>
@@ -224,6 +457,7 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
   </div>
 
   <form id="loginForm">
+
     <label for="loginEmail">Email address</label>
     <input id="loginEmail" type="email" required autocomplete="email">
 
@@ -231,9 +465,11 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
     <input id="loginPassword" type="password" required autocomplete="current-password">
 
     <button type="submit" id="loginButton">Login</button>
+
   </form>
 
   <form id="registerForm" class="hidden">
+
     <label for="fullName">Full name</label>
     <input id="fullName" type="text" required autocomplete="name">
 
@@ -244,25 +480,40 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
     <input id="registerPassword" type="password" required minlength="8" autocomplete="new-password">
 
     <button type="submit" id="registerButton">Create Account</button>
+
   </form>
 
   <div id="authMessage" class="message"></div>
+
 </section>
+
 
 <section id="dashboard" class="hidden">
 
+  <!-- CUSTOMER PROFILE -->
+
   <div class="panel">
+
     <div class="account-top">
+
       <div>
+
         <h2 style="margin:0 0 7px">
           Welcome, <span id="customerName">Customer</span>
         </h2>
+
         <p class="subtitle" id="customerEmail"></p>
+
       </div>
-      <button id="logoutButton" class="secondary" type="button">Logout</button>
+
+      <button id="logoutButton" class="secondary" type="button">
+        Logout
+      </button>
+
     </div>
 
     <div class="profile-box">
+
       <h3>My Profile</h3>
 
       <p class="profile-label">Full Name</p>
@@ -276,57 +527,77 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
 
       <p class="profile-label">Customer ID</p>
       <p class="profile-value" id="profileId">—</p>
+
     </div>
+
   </div>
+
 
   <!-- CUSTOM QUOTATIONS -->
 
   <div class="panel">
+
     <div class="account-top">
+
       <div>
+
         <h2 style="margin:0">My Custom Quotations</h2>
+
         <p class="subtitle">
           View quotations for your custom mapping projects and respond to them.
         </p>
+
       </div>
 
       <button id="refreshQuotationsButton" class="secondary" type="button">
         Refresh Quotations
       </button>
+
     </div>
 
     <div id="quotationMessage" class="message"></div>
+
     <div id="quotationList"></div>
 
     <p class="small">
       You can accept or reject a quotation after opening its details.
       Please check the quotation validity before responding.
     </p>
+
   </div>
+
 
   <!-- PURCHASE HISTORY -->
 
   <div class="panel">
+
     <div class="account-top">
+
       <div>
+
         <h2 style="margin:0">My Purchases</h2>
+
         <p class="subtitle">
           Your purchased maps and downloadable datasets.
         </p>
+
       </div>
 
       <button id="refreshButton" class="secondary" type="button">
         Refresh
       </button>
+
     </div>
 
     <div id="purchaseMessage" class="message"></div>
+
     <div id="purchaseList"></div>
 
     <p class="small">
       Download links are created securely after verifying your account and paid purchase.
       Links expire after five minutes. Do not share them with others.
     </p>
+
   </div>
 
 </section>
@@ -337,9 +608,11 @@ footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:12px}
   © Get Your Map | Scientific Maps & GIS Data
 </footer>
 
+
 <script>
 
 const SUPABASE_URL = "https://oginkopyvcuptgozdyug.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_IfhOcbQAh90OENNldtrZ-A_1dggeI_W";
 
 const supabaseClient = window.supabase.createClient(
@@ -404,9 +677,13 @@ function getEmailConfirmationRedirect(){
 }
 
 
+// COMMON FUNCTIONS
+
 function showMessage(element,message,type=""){
+
   element.textContent=message;
   element.className="message "+type;
+
 }
 
 function formatDate(value){
@@ -422,6 +699,7 @@ function formatDate(value){
     month:"long",
     year:"numeric"
   });
+
 }
 
 function formatDateTime(value){
@@ -439,31 +717,42 @@ function formatDateTime(value){
     hour:"2-digit",
     minute:"2-digit"
   });
+
 }
+
+
+// LOGIN AND REGISTRATION TABS
 
 function showLogin(){
 
   document.getElementById("loginForm").classList.remove("hidden");
+
   document.getElementById("registerForm").classList.add("hidden");
 
   document.getElementById("loginTab").classList.add("active");
+
   document.getElementById("registerTab").classList.remove("active");
 
   showMessage(authMessage,"");
+
 }
 
 function showRegister(){
 
   document.getElementById("registerForm").classList.remove("hidden");
+
   document.getElementById("loginForm").classList.add("hidden");
 
   document.getElementById("registerTab").classList.add("active");
+
   document.getElementById("loginTab").classList.remove("active");
 
   showMessage(authMessage,"");
+
 }
 
 document.getElementById("loginTab").addEventListener("click",showLogin);
+
 document.getElementById("registerTab").addEventListener("click",showRegister);
 
 
@@ -474,23 +763,29 @@ document.getElementById("registerForm").addEventListener("submit",async(event)=>
   event.preventDefault();
 
   const button=document.getElementById("registerButton");
+
   button.disabled=true;
 
   showMessage(authMessage,"Creating your account...");
 
   const fullName=document.getElementById("fullName").value.trim();
+
   const email=document.getElementById("registerEmail").value.trim();
+
   const password=document.getElementById("registerPassword").value;
 
   try{
 
     const {data,error}=await supabaseClient.auth.signUp({
+
       email,
       password,
+
       options:{
         data:{full_name:fullName},
         emailRedirectTo:getEmailConfirmationRedirect()
       }
+
     });
 
     if(error) throw error;
@@ -516,6 +811,7 @@ document.getElementById("registerForm").addEventListener("submit",async(event)=>
         "Registration submitted. Please check your email and confirm your account. After confirmation, you will be returned to your requested page if you started from Custom Mapping.",
         "success"
       );
+
     }
 
   }catch(error){
@@ -525,6 +821,7 @@ document.getElementById("registerForm").addEventListener("submit",async(event)=>
   }finally{
 
     button.disabled=false;
+
   }
 
 });
@@ -537,11 +834,13 @@ document.getElementById("loginForm").addEventListener("submit",async(event)=>{
   event.preventDefault();
 
   const button=document.getElementById("loginButton");
+
   button.disabled=true;
 
   showMessage(authMessage,"Signing in...");
 
   const email=document.getElementById("loginEmail").value.trim();
+
   const password=document.getElementById("loginPassword").value;
 
   try{
@@ -566,6 +865,7 @@ document.getElementById("loginForm").addEventListener("submit",async(event)=>{
   }finally{
 
     button.disabled=false;
+
   }
 
 });
@@ -593,9 +893,11 @@ async function showDashboard(session){
   }
 
   dashboardInitializationInProgress=true;
+
   currentSession=session;
 
   authPanel.classList.add("hidden");
+
   dashboard.classList.remove("hidden");
 
   try{
@@ -607,9 +909,11 @@ async function showDashboard(session){
     const name=user.user_metadata?.full_name || "Customer";
 
     document.getElementById("customerName").textContent=name;
+
     document.getElementById("customerEmail").textContent=user.email || "";
 
     document.getElementById("profileName").textContent=name;
+
     document.getElementById("profileEmail").textContent=user.email || "Not available";
 
     document.getElementById("profileCreated").textContent=
@@ -627,35 +931,61 @@ async function showDashboard(session){
   }finally{
 
     dashboardInitializationInProgress=false;
+
   }
 
 }
+
 
 function showLoggedOut(){
 
   currentSession=null;
 
   quotationRequestVersion++;
+
   quotationLoadInProgress=false;
 
   dashboard.classList.add("hidden");
+
   authPanel.classList.remove("hidden");
 
   showLogin();
+
 }
 
 
-// PROJECT PROGRESS — CUSTOMER VIEW
+// ================================================
+// PROJECT PROGRESS — CUSTOMER TIMELINE
+// ================================================
 
 const PROJECT_STAGES = {
+
   project_accepted:"Project Accepted",
+
   data_collection:"Data Collection",
+
   gis_processing:"GIS Processing",
+
   quality_check:"Quality Checking",
+
   final_preparation:"Final Preparation",
+
   completed:"Completed",
+
   on_hold:"On Hold"
+
 };
+
+
+function getProgressStageName(stage){
+
+  return PROJECT_STAGES[stage] ||
+
+    String(stage || "Project Update")
+      .replaceAll("_"," ")
+      .replace(/\b\w/g,char=>char.toUpperCase());
+
+}
 
 
 async function loadCustomerProjectProgress(requestId,container){
@@ -666,20 +996,38 @@ async function loadCustomerProjectProgress(requestId,container){
 
   container.innerHTML=`
     <div class="progress-loading">
-      Loading project progress...
+      Loading project progress history...
     </div>`;
 
   try{
 
-    // Only retrieve updates for this quotation/request.
-    // Admin-only updates are excluded by the visibility filter.
+    // Retrieve only customer-visible updates for this request.
+    // RLS also restricts access to the customer's own request.
 
     const {data:updates,error}=await supabaseClient
+
       .from("custom_map_progress_updates")
-      .select("id,stage,progress_percent,update_note,expected_completion_date,is_customer_visible,created_at")
+
+      .select(`
+        id,
+        stage,
+        progress_percent,
+        update_note,
+        expected_completion_date,
+        is_customer_visible,
+        created_at
+      `)
+
       .eq("request_id",requestId)
+
       .eq("is_customer_visible",true)
-      .order("created_at",{ascending:false});
+
+      // Oldest update first.
+
+      .order("created_at",{ascending:true})
+
+      .order("id",{ascending:true});
+
 
     if(
       !currentSession ||
@@ -692,109 +1040,355 @@ async function loadCustomerProjectProgress(requestId,container){
       throw error;
     }
 
+
+    // NO CUSTOMER-VISIBLE UPDATES
+
     if(!updates || updates.length===0){
 
       container.innerHTML=`
         <h4>Project Progress</h4>
+
         <div class="progress-empty">
           No progress updates have been shared yet.
-          Once your project progress is updated, it will appear here.
+          Once your project progress is updated,
+          it will appear here.
         </div>`;
 
       return;
+
     }
 
-    // The newest customer-visible update is displayed first.
-    const latest=updates[0];
 
-    const stageName=
-      PROJECT_STAGES[latest.stage] ||
-      String(latest.stage || "Project Update")
-        .replaceAll("_"," ")
-        .replace(/\b\w/g,char=>char.toUpperCase());
+    // LATEST UPDATE
+
+    const latest=updates[updates.length-1];
 
     const numericProgress=Number(latest.progress_percent);
 
     const progress=Number.isFinite(numericProgress)
+
       ? Math.min(100,Math.max(0,numericProgress))
+
       : 0;
 
+    const stageName=getProgressStageName(latest.stage);
+
+
+    // CLEAR OLD CONTENT
+
+    container.innerHTML="";
+
+
+    // MAIN HEADING
+
     const heading=document.createElement("h4");
+
     heading.textContent="Project Progress";
 
-    const stage=document.createElement("div");
-    stage.className="progress-stage";
+    container.appendChild(heading);
+
+
+    // ===================================
+    // CURRENT PROJECT SUMMARY
+    // ===================================
+
+    const summary=document.createElement("div");
+
+    summary.className="progress-summary";
+
+
+    // SUMMARY TOP
+
+    const summaryTop=document.createElement("div");
+
+    summaryTop.className="progress-summary-top";
+
+
+    const currentStage=document.createElement("div");
+
+    currentStage.className="progress-stage";
+
+    currentStage.textContent=stageName;
+
 
     if(latest.stage==="completed"){
-      stage.classList.add("progress-completed");
+
+      currentStage.classList.add("progress-completed");
+
     }
 
     if(latest.stage==="on_hold"){
-      stage.classList.add("progress-on-hold");
+
+      currentStage.classList.add("progress-on-hold");
+
     }
 
-    stage.textContent=stageName;
 
-    const percent=document.createElement("div");
-    percent.className="progress-percent";
-    percent.textContent=progress+"% Complete";
+    const percentage=document.createElement("div");
+
+    percentage.className="progress-percent";
+
+    percentage.textContent=progress+"% Complete";
+
+
+    summaryTop.appendChild(currentStage);
+
+    summaryTop.appendChild(percentage);
+
+    summary.appendChild(summaryTop);
+
+
+    // PROGRESS BAR
 
     const track=document.createElement("div");
+
     track.className="progress-track";
+
     track.setAttribute("role","progressbar");
+
     track.setAttribute("aria-valuemin","0");
+
     track.setAttribute("aria-valuemax","100");
+
     track.setAttribute("aria-valuenow",String(progress));
+
     track.setAttribute("aria-label","Project completion");
 
+
     const fill=document.createElement("div");
+
     fill.className="progress-fill";
+
     fill.style.width=progress+"%";
+
 
     track.appendChild(fill);
 
-    container.innerHTML="";
-    container.appendChild(heading);
-    container.appendChild(stage);
-    container.appendChild(percent);
-    container.appendChild(track);
+    summary.appendChild(track);
 
-    if(latest.update_note){
 
-      const note=document.createElement("p");
-      note.className="progress-note";
-      note.textContent=latest.update_note;
-      container.appendChild(note);
-    }
+    // EXPECTED COMPLETION
 
-    if(latest.expected_completion_date){
+    const expected=document.createElement("div");
 
-      const expected=document.createElement("div");
-      expected.className="progress-detail";
-      expected.textContent=
-        "Expected completion: "+
-        formatDate(latest.expected_completion_date);
+    expected.className="progress-detail";
 
-      container.appendChild(expected);
-    }
+    expected.textContent=
+      "Expected completion: "+
+      formatDate(latest.expected_completion_date);
 
-    const updated=document.createElement("div");
-    updated.className="progress-detail";
-    updated.textContent=
+    summary.appendChild(expected);
+
+
+    // LAST UPDATED
+
+    const lastUpdated=document.createElement("div");
+
+    lastUpdated.className="progress-detail";
+
+    lastUpdated.textContent=
       "Last updated: "+formatDateTime(latest.created_at);
 
-    container.appendChild(updated);
+    summary.appendChild(lastUpdated);
 
-    // Show the number of updates shared with the customer.
-    if(updates.length>1){
 
-      const history=document.createElement("div");
-      history.className="progress-detail";
-      history.textContent=
-        updates.length+" customer-visible progress updates available.";
+    container.appendChild(summary);
 
-      container.appendChild(history);
-    }
+
+    // ===================================
+    // COMPLETE PROJECT HISTORY
+    // ===================================
+
+    const historyTitle=document.createElement("div");
+
+    historyTitle.className="progress-history-title";
+
+    historyTitle.textContent=
+      "Project Activity History ("+updates.length+" updates)";
+
+    container.appendChild(historyTitle);
+
+
+    const timeline=document.createElement("div");
+
+    timeline.className="progress-timeline";
+
+
+    // OLDEST TO NEWEST
+
+    updates.forEach((update,index)=>{
+
+      const entry=document.createElement("div");
+
+      entry.className="progress-entry";
+
+
+      const isLatest=index===updates.length-1;
+
+
+      if(isLatest){
+
+        entry.classList.add("current");
+
+      }
+
+
+      if(update.stage==="completed"){
+
+        entry.classList.add("completed");
+
+      }
+
+
+      if(update.stage==="on_hold"){
+
+        entry.classList.add("hold");
+
+      }
+
+
+      // TIMELINE DOT
+
+      const dot=document.createElement("div");
+
+      dot.className="progress-dot";
+
+      entry.appendChild(dot);
+
+
+      // UPDATE CARD
+
+      const card=document.createElement("div");
+
+      card.className="progress-entry-card";
+
+
+      // STAGE AND PERCENTAGE
+
+      const entryHeading=document.createElement("div");
+
+      entryHeading.className="progress-entry-heading";
+
+
+      const entryStage=document.createElement("div");
+
+      entryStage.className="progress-entry-stage";
+
+      entryStage.textContent=getProgressStageName(update.stage);
+
+
+      const entryPercent=document.createElement("div");
+
+      entryPercent.className="progress-entry-percent";
+
+
+      const updateProgress=Number(update.progress_percent);
+
+      const safeProgress=Number.isFinite(updateProgress)
+
+        ? Math.min(100,Math.max(0,updateProgress))
+
+        : 0;
+
+
+      entryPercent.textContent=safeProgress+"%";
+
+
+      entryHeading.appendChild(entryStage);
+
+      entryHeading.appendChild(entryPercent);
+
+      card.appendChild(entryHeading);
+
+
+      // STATUS LABEL
+
+      const status=document.createElement("span");
+
+      status.className="progress-status";
+
+
+      if(update.stage==="completed"){
+
+        status.classList.add("completed");
+
+        status.textContent="COMPLETED";
+
+      }else if(update.stage==="on_hold"){
+
+        status.classList.add("hold");
+
+        status.textContent="ON HOLD";
+
+      }else if(isLatest){
+
+        status.classList.add("current");
+
+        status.textContent="LATEST UPDATE";
+
+      }else{
+
+        status.textContent="PREVIOUS UPDATE";
+
+      }
+
+
+      card.appendChild(status);
+
+
+      // ADMIN UPDATE NOTE
+
+      if(update.update_note){
+
+        const note=document.createElement("p");
+
+        note.className="progress-entry-note";
+
+        note.textContent=update.update_note;
+
+        card.appendChild(note);
+
+      }
+
+
+      // UPDATE DATE
+
+      const date=document.createElement("div");
+
+      date.className="progress-entry-date";
+
+      date.textContent=
+        "Updated: "+formatDateTime(update.created_at);
+
+      card.appendChild(date);
+
+
+      // EXPECTED COMPLETION DATE FOR THIS UPDATE
+
+      if(update.expected_completion_date){
+
+        const expectedDate=document.createElement("div");
+
+        expectedDate.className="progress-entry-date";
+
+        expectedDate.textContent=
+          "Expected completion: "+
+          formatDate(update.expected_completion_date);
+
+        card.appendChild(expectedDate);
+
+      }
+
+
+      entry.appendChild(card);
+
+      timeline.appendChild(entry);
+
+    });
+
+
+    container.appendChild(timeline);
+
 
   }catch(error){
 
@@ -802,6 +1396,7 @@ async function loadCustomerProjectProgress(requestId,container){
 
     container.innerHTML=`
       <h4>Project Progress</h4>
+
       <div class="progress-empty">
         Project progress is temporarily unavailable.
         Please try refreshing your quotations later.
@@ -812,7 +1407,9 @@ async function loadCustomerProjectProgress(requestId,container){
 }
 
 
+// ================================================
 // LOAD CUSTOMER QUOTATIONS
+// ================================================
 
 async function loadQuotations(){
 
@@ -823,30 +1420,40 @@ async function loadQuotations(){
   quotationLoadInProgress=true;
 
   const requestVersion=++quotationRequestVersion;
+
   const requestedUserId=currentSession.user.id;
 
   quotationList.innerHTML="";
+
   showMessage(quotationMessage,"Loading your quotations...");
 
   const button=document.getElementById("refreshQuotationsButton");
+
   button.disabled=true;
 
   try{
 
     const {data,error}=await supabaseClient.functions.invoke(
+
       "get-customer-quotations",
+
       {
         body:{}
       }
+
     );
+
 
     if(
       requestVersion!==quotationRequestVersion ||
       !currentSession ||
       currentSession.user.id!==requestedUserId
     ){
+
       return;
+
     }
+
 
     if(error){
 
@@ -855,22 +1462,31 @@ async function loadQuotations(){
       if(error.context && typeof error.context.json==="function"){
 
         try{
+
           const responseData=await error.context.json();
+
           detail=responseData.error || detail;
+
         }catch(_){}
 
       }
 
       throw new Error(detail);
+
     }
 
+
     if(!data || !data.success){
+
       throw new Error(data?.error || "Unable to retrieve your quotations.");
+
     }
+
 
     const seenQuotationIds=new Set();
 
     const quotations=(Array.isArray(data.quotations) ? data.quotations : [])
+
       .filter(item=>{
 
         if(!item || !item.id) return false;
@@ -882,8 +1498,11 @@ async function loadQuotations(){
         }
 
         seenQuotationIds.add(quotationId);
+
         return true;
+
       });
+
 
     if(quotations.length===0){
 
@@ -891,146 +1510,249 @@ async function loadQuotations(){
 
       quotationList.innerHTML=`
         <div class="empty">
+
           <h3>No custom quotations yet</h3>
-          <p>When we prepare and send a quotation for your mapping enquiry, it will appear here.</p>
+
+          <p>
+            When we prepare and send a quotation for your mapping enquiry,
+            it will appear here.
+          </p>
+
           <a href="custom-mapping.html" style="color:var(--cyan)">
             Request Custom Mapping →
           </a>
+
         </div>`;
 
       return;
+
     }
 
+
     showMessage(quotationMessage,"");
+
 
     for(const item of quotations){
 
       const card=document.createElement("article");
+
       card.className="quotation";
 
+
+      // PROJECT TITLE
+
       const heading=document.createElement("h3");
+
       heading.textContent=item.study_area || "Custom Mapping Project";
+
       card.appendChild(heading);
 
+
+      // PROJECT TYPE
+
       const project=document.createElement("p");
+
       project.textContent="Project: "+(item.map_type || "Custom mapping");
+
       card.appendChild(project);
+
+
+      // ORGANIZATION
 
       if(item.organization){
 
         const organization=document.createElement("p");
+
         organization.textContent="Organization: "+item.organization;
+
         card.appendChild(organization);
+
       }
+
+
+      // OUTPUT FORMATS
 
       if(item.output_formats){
 
         const formats=document.createElement("p");
 
         const value=Array.isArray(item.output_formats)
+
           ? item.output_formats.join(", ")
+
           : item.output_formats;
 
         formats.textContent="Output formats: "+value;
+
         card.appendChild(formats);
+
       }
+
+
+      // SCALE
 
       if(item.map_scale){
 
         const scale=document.createElement("p");
+
         scale.textContent="Map scale: "+item.map_scale;
+
         card.appendChild(scale);
+
       }
+
+
+      // RESOLUTION
 
       if(item.resolution){
 
         const resolution=document.createElement("p");
+
         resolution.textContent="Resolution: "+item.resolution;
+
         card.appendChild(resolution);
+
       }
 
+
+      // QUOTATION AMOUNT
+
       const amount=document.createElement("p");
+
       amount.className="quotation-amount";
 
       const currency=item.quotation_currency || "INR";
+
       const numericAmount=Number(item.quotation_amount);
 
       amount.textContent=Number.isFinite(numericAmount)
+
         ? currency+" "+numericAmount.toLocaleString("en-IN")
+
         : "Amount not specified";
 
       card.appendChild(amount);
 
+
+      // VALIDITY
+
       const validity=document.createElement("p");
-      validity.textContent="Valid until: "+formatDate(item.quotation_valid_until);
+
+      validity.textContent=
+        "Valid until: "+formatDate(item.quotation_valid_until);
+
       card.appendChild(validity);
+
+
+      // DETAILS
 
       if(item.quotation_details){
 
         const details=document.createElement("p");
+
         details.textContent="Quotation details: "+item.quotation_details;
+
         card.appendChild(details);
+
       }
 
+
+      // SENT DATE
+
       const sent=document.createElement("p");
-      sent.textContent="Quotation sent: "+formatDate(item.quotation_sent_at);
+
+      sent.textContent=
+        "Quotation sent: "+formatDate(item.quotation_sent_at);
+
       card.appendChild(sent);
+
+
+      // CUSTOMER RESPONSE
 
       const response=(item.customer_response || "awaiting_response").toLowerCase();
 
       const responseLine=document.createElement("p");
+
       responseLine.className="response-label";
+
 
       if(response==="accepted"){
 
         responseLine.classList.add("response-accepted");
+
         responseLine.textContent="Your response: ACCEPTED";
 
       }else if(response==="rejected"){
 
         responseLine.classList.add("response-rejected");
+
         responseLine.textContent="Your response: REJECTED";
 
       }else{
 
         responseLine.classList.add("response-awaiting");
+
         responseLine.textContent="Your response: AWAITING YOUR DECISION";
+
       }
 
       card.appendChild(responseLine);
 
+
+      // RESPONSE DATE
+
       if(item.customer_response_at){
 
         const responseDate=document.createElement("p");
-        responseDate.textContent="Response date: "+formatDate(item.customer_response_at);
+
+        responseDate.textContent=
+          "Response date: "+formatDate(item.customer_response_at);
+
         card.appendChild(responseDate);
+
       }
 
-      // CUSTOMER PROJECT PROGRESS SECTION
+
+      // =================================
+      // CUSTOMER PROJECT PROGRESS
+      // =================================
 
       const progressBox=document.createElement("div");
+
       progressBox.className="customer-progress";
 
       card.appendChild(progressBox);
 
-      // item.id is the custom mapping request ID returned
-      // by the customer quotations function.
+
+      // item.id is the custom mapping request ID
+      // returned by get-customer-quotations.
 
       loadCustomerProjectProgress(item.id,progressBox);
 
+
+      // VIEW QUOTATION BUTTON
+
       const action=document.createElement("a");
+
       action.className="quotation-action";
+
       action.href="quotation.html?id="+encodeURIComponent(item.id);
 
       action.textContent=
+
         response==="accepted" || response==="rejected"
+
           ? "View Quotation"
+
           : "View Quotation & Respond";
 
       card.appendChild(action);
 
+
       quotationList.appendChild(card);
+
     }
+
 
   }catch(error){
 
@@ -1044,14 +1766,18 @@ async function loadQuotations(){
 
     quotationList.innerHTML=`
       <div class="empty">
-        Your quotations could not be loaded. Please try refreshing.
+        Your quotations could not be loaded.
+        Please try refreshing.
       </div>`;
 
   }finally{
 
     if(requestVersion===quotationRequestVersion){
+
       quotationLoadInProgress=false;
+
       button.disabled=false;
+
     }
 
   }
@@ -1059,19 +1785,27 @@ async function loadQuotations(){
 }
 
 
+// ================================================
 // LOAD PURCHASE HISTORY
+// ================================================
 
 async function loadPurchases(){
 
   if(!currentSession) return;
 
   purchaseList.innerHTML="";
+
   showMessage(purchaseMessage,"Loading your purchases...");
 
+
   const {data:purchases,error}=await supabaseClient
+
     .from("purchases")
+
     .select("id,product_id,format,amount,currency,status,created_at,paid_at")
+
     .order("created_at",{ascending:false});
+
 
   if(error){
 
@@ -1082,7 +1816,9 @@ async function loadPurchases(){
     );
 
     return;
+
   }
+
 
   if(!purchases || purchases.length===0){
 
@@ -1090,161 +1826,270 @@ async function loadPurchases(){
 
     purchaseList.innerHTML=`
       <div class="empty">
+
         <h3>No purchases yet</h3>
+
         <p>Your purchased maps will appear here.</p>
+
         <a href="index.html" style="color:var(--cyan)">
           Explore available maps →
         </a>
+
       </div>`;
 
     return;
+
   }
+
 
   const productIds=[...new Set(purchases.map(p=>p.product_id))];
 
+
   const {data:products,error:productError}=await supabaseClient
+
     .from("products")
+
     .select("id,title,category,area,state")
+
     .in("id",productIds);
 
+
   if(productError){
-    console.warn("Some product details could not be loaded:",productError.message);
+
+    console.warn(
+      "Some product details could not be loaded:",
+      productError.message
+    );
+
   }
+
 
   const productMap=new Map((products || []).map(p=>[p.id,p]));
 
+
   showMessage(purchaseMessage,"");
+
 
   for(const purchase of purchases){
 
     const product=productMap.get(purchase.product_id);
+
     const title=product?.title || "Map product";
+
     const date=formatDate(purchase.created_at);
+
     const status=(purchase.status || "pending").toLowerCase();
 
+
     const card=document.createElement("article");
+
     card.className="purchase";
 
+
     const heading=document.createElement("h3");
+
     heading.textContent=title;
+
     card.appendChild(heading);
 
+
     const details=document.createElement("p");
+
     details.textContent=
+
       "Format: "+String(purchase.format).toUpperCase()+
+
       " | Amount: "+purchase.currency+" "+
+
       Number(purchase.amount).toFixed(2)+
+
       " | Date: "+date;
 
     card.appendChild(details);
 
+
     if(product?.category){
 
       const category=document.createElement("p");
+
       category.textContent="Category: "+product.category;
+
       card.appendChild(category);
+
     }
 
+
     const statusLine=document.createElement("p");
+
     statusLine.className="status "+status;
+
     statusLine.textContent="Payment status: "+status.toUpperCase();
+
     card.appendChild(statusLine);
+
 
     if(status==="paid"){
 
       const downloads=document.createElement("div");
+
       downloads.className="downloads";
 
+
       const downloadButton=document.createElement("button");
+
       downloadButton.type="button";
+
       downloadButton.textContent="Get Download Link";
 
+
       downloadButton.addEventListener("click",()=>{
+
         requestDownload(purchase,downloadButton);
+
       });
 
+
       downloads.appendChild(downloadButton);
+
       card.appendChild(downloads);
 
     }else{
 
       const note=document.createElement("p");
+
       note.className="small";
-      note.textContent="Downloads become available after payment is confirmed.";
+
+      note.textContent=
+        "Downloads become available after payment is confirmed.";
+
       card.appendChild(note);
+
     }
 
+
     purchaseList.appendChild(card);
+
   }
 
 }
 
 
+// ================================================
 // SECURE DOWNLOAD REQUEST
+// ================================================
 
 async function requestDownload(purchase,button){
 
   if(!currentSession){
+
     showMessage(purchaseMessage,"Please log in again.","error");
+
     return;
+
   }
 
+
   button.disabled=true;
+
   button.textContent="Preparing download...";
+
 
   try{
 
     const {data:sessionData,error:sessionError}=
+
       await supabaseClient.auth.getSession();
 
+
     if(sessionError || !sessionData.session){
-      throw new Error("Your login session has expired. Please log in again.");
+
+      throw new Error(
+        "Your login session has expired. Please log in again."
+      );
+
     }
 
+
     const response=await fetch(
+
       SUPABASE_URL+"/functions/v1/create-download-link",
+
       {
+
         method:"POST",
+
         headers:{
+
           "Content-Type":"application/json",
+
           "Authorization":"Bearer "+sessionData.session.access_token
+
         },
+
         body:JSON.stringify({
+
           purchase_id:purchase.id
+
         })
+
       }
+
     );
+
 
     const result=await response.json();
 
+
     if(!response.ok || !result.success){
-      throw new Error(result.error || "Unable to create download links.");
+
+      throw new Error(
+        result.error || "Unable to create download links."
+      );
+
     }
+
 
     const downloads=result.downloads || {};
+
     const urls=[];
 
+
     if(downloads.pdf) urls.push(["PDF Map",downloads.pdf]);
+
     if(downloads.gis) urls.push(["GIS Dataset",downloads.gis]);
 
+
     if(urls.length===0){
-      throw new Error("No downloadable files were returned for this purchase.");
+
+      throw new Error(
+        "No downloadable files were returned for this purchase."
+      );
+
     }
+
 
     urls.forEach(([label,url])=>{
 
       const link=document.createElement("a");
 
       link.href=url;
+
       link.target="_blank";
+
       link.rel="noopener noreferrer";
+
       link.textContent=label;
+
       link.style.display="none";
 
       document.body.appendChild(link);
+
       link.click();
+
       link.remove();
+
     });
+
 
     showMessage(
       purchaseMessage,
@@ -1252,49 +2097,75 @@ async function requestDownload(purchase,button){
       "success"
     );
 
+
     button.textContent="Download Link Created";
+
 
   }catch(error){
 
     showMessage(purchaseMessage,error.message,"error");
 
     button.textContent="Try Download Again";
+
     button.disabled=false;
+
   }
 
 }
 
 
+// ================================================
 // REFRESH BUTTONS
+// ================================================
 
-document.getElementById("refreshButton").addEventListener("click",loadPurchases);
+document.getElementById("refreshButton").addEventListener(
+  "click",
+  loadPurchases
+);
 
-document.getElementById("refreshQuotationsButton").addEventListener("click",loadQuotations);
+
+document.getElementById("refreshQuotationsButton").addEventListener(
+  "click",
+  loadQuotations
+);
 
 
+// ================================================
 // CUSTOMER LOGOUT
+// ================================================
 
-document.getElementById("logoutButton").addEventListener("click",async()=>{
+document.getElementById("logoutButton").addEventListener(
+  "click",
+  async()=>{
 
-  const {error}=await supabaseClient.auth.signOut();
+    const {error}=await supabaseClient.auth.signOut();
 
-  if(error){
-    showMessage(purchaseMessage,error.message,"error");
+    if(error){
+
+      showMessage(purchaseMessage,error.message,"error");
+
+    }
+
   }
+);
 
-});
 
-
+// ================================================
 // AUTHENTICATION STATE
+// ================================================
 
 supabaseClient.auth.onAuthStateChange((event,session)=>{
 
   setTimeout(()=>{
 
     if(session){
+
       showDashboard(session);
+
     }else{
+
       showLoggedOut();
+
     }
 
   },0);
@@ -1302,21 +2173,30 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 });
 
 
+// ================================================
 // INITIALIZE ACCOUNT
+// ================================================
 
 async function initializeAccount(){
 
   const {data,error}=await supabaseClient.auth.getSession();
 
   if(error){
+
     showMessage(authMessage,error.message,"error");
+
     return;
+
   }
 
   if(data.session){
+
     await showDashboard(data.session);
+
   }else{
+
     showLoggedOut();
+
   }
 
 }
@@ -1327,3 +2207,4 @@ initializeAccount();
 
 </body>
 </html>
+```
