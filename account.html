@@ -153,7 +153,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   overflow-wrap:anywhere;
 }
 
-.purchase{
+.purchase,.quotation{
   border:1px solid var(--border);
   border-radius:12px;
   padding:18px;
@@ -161,19 +161,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
   background:#0b1b2b;
 }
 
-.purchase h3{margin:0 0 8px;font-size:18px}
+.purchase h3,.quotation h3{
+  margin:0 0 8px;
+  font-size:18px;
+}
 
-.purchase p{
+.purchase p,.quotation p{
   color:var(--muted);
   font-size:14px;
   line-height:1.6;
   margin:6px 0;
+  overflow-wrap:anywhere;
 }
 
 .status{font-weight:800}
-.status.paid{color:var(--green)}
-.status.pending{color:#ffd27a}
-.status.failed,.status.refunded{color:var(--red)}
+.status.paid,.response-accepted{color:var(--green)}
+.status.pending,.response-awaiting{color:#ffd27a}
+.status.failed,.status.refunded,.response-rejected{color:var(--red)}
 
 .downloads{
   display:flex;
@@ -194,6 +198,32 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 
 .small{font-size:12px;color:var(--muted);line-height:1.6}
+
+.quotation-amount{
+  font-size:23px;
+  font-weight:800;
+  color:var(--cyan)!important;
+  margin:12px 0!important;
+}
+
+.quotation-action{
+  display:inline-block;
+  margin-top:13px;
+  padding:12px 16px;
+  background:var(--cyan);
+  color:#061522;
+  border-radius:8px;
+  font-weight:800;
+  text-decoration:none;
+  font-size:13px;
+}
+
+.quotation-action:hover{opacity:.85}
+
+.response-label{
+  font-weight:800;
+  margin-top:12px!important;
+}
 
 footer{
   text-align:center;
@@ -221,7 +251,7 @@ footer{
 
 <h1>My Account</h1>
 <p class="subtitle">
-  Manage your account and access your purchased maps and GIS datasets.
+  Manage your account, custom mapping quotations and purchased maps.
 </p>
 
 <section id="authPanel" class="panel">
@@ -302,6 +332,37 @@ footer{
 
   </div>
 
+  <!-- CUSTOM QUOTATIONS -->
+
+  <div class="panel">
+
+    <div class="account-top">
+
+      <div>
+        <h2 style="margin:0">My Custom Quotations</h2>
+        <p class="subtitle">
+          View quotations for your custom mapping projects and respond to them.
+        </p>
+      </div>
+
+      <button id="refreshQuotationsButton" class="secondary" type="button">
+        Refresh Quotations
+      </button>
+
+    </div>
+
+    <div id="quotationMessage" class="message"></div>
+    <div id="quotationList"></div>
+
+    <p class="small">
+      You can accept or reject a quotation after opening its details.
+      Please check the quotation validity before responding.
+    </p>
+
+  </div>
+
+  <!-- PURCHASE HISTORY -->
+
   <div class="panel">
 
     <div class="account-top">
@@ -352,12 +413,30 @@ const dashboard = document.getElementById("dashboard");
 const authMessage = document.getElementById("authMessage");
 const purchaseMessage = document.getElementById("purchaseMessage");
 const purchaseList = document.getElementById("purchaseList");
+const quotationMessage = document.getElementById("quotationMessage");
+const quotationList = document.getElementById("quotationList");
 
 let currentSession = null;
 
 function showMessage(element,message,type=""){
   element.textContent=message;
   element.className="message "+type;
+}
+
+function formatDate(value){
+
+  if(!value) return "Not specified";
+
+  const date=new Date(value);
+
+  if(Number.isNaN(date.getTime())) return "Not specified";
+
+  return date.toLocaleDateString("en-IN",{
+    day:"numeric",
+    month:"long",
+    year:"numeric"
+  });
+
 }
 
 function showLogin(){
@@ -478,7 +557,6 @@ async function showDashboard(session){
   authPanel.classList.add("hidden");
   dashboard.classList.remove("hidden");
 
-  // Retrieve the latest authenticated user from Supabase.
   const {data,error}=await supabaseClient.auth.getUser();
 
   const user=(!error && data.user) ? data.user : session.user;
@@ -493,16 +571,15 @@ async function showDashboard(session){
 
   document.getElementById("profileCreated").textContent=
     user.created_at
-      ? new Date(user.created_at).toLocaleDateString("en-IN",{
-          day:"numeric",
-          month:"long",
-          year:"numeric"
-        })
+      ? formatDate(user.created_at)
       : "Not available";
 
   document.getElementById("profileId").textContent=user.id || "Not available";
 
-  await loadPurchases();
+  await Promise.all([
+    loadPurchases(),
+    loadQuotations()
+  ]);
 
 }
 
@@ -514,6 +591,215 @@ function showLoggedOut(){
   authPanel.classList.remove("hidden");
 
   showLogin();
+
+}
+
+
+// LOAD CUSTOMER QUOTATIONS
+
+async function loadQuotations(){
+
+  if(!currentSession) return;
+
+  quotationList.innerHTML="";
+  showMessage(quotationMessage,"Loading your quotations...");
+
+  const button=document.getElementById("refreshQuotationsButton");
+  button.disabled=true;
+
+  try{
+
+    const {data,error}=await supabaseClient.functions.invoke(
+      "get-customer-quotations",
+      {
+        body:{}
+      }
+    );
+
+    if(error){
+
+      let detail=error.message || "Unable to load quotations.";
+
+      if(error.context && typeof error.context.json==="function"){
+
+        try{
+          const responseData=await error.context.json();
+          detail=responseData.error || detail;
+        }catch(_){}
+
+      }
+
+      throw new Error(detail);
+
+    }
+
+    if(!data || !data.success){
+      throw new Error(data?.error || "Unable to retrieve your quotations.");
+    }
+
+    const quotations=data.quotations || [];
+
+    if(quotations.length===0){
+
+      showMessage(quotationMessage,"");
+
+      quotationList.innerHTML=`
+        <div class="empty">
+          <h3>No custom quotations yet</h3>
+          <p>When we prepare and send a quotation for your mapping enquiry, it will appear here.</p>
+          <a href="custom-mapping.html" style="color:var(--cyan)">
+            Request Custom Mapping →
+          </a>
+        </div>`;
+
+      return;
+
+    }
+
+    showMessage(quotationMessage,"");
+
+    for(const item of quotations){
+
+      const card=document.createElement("article");
+      card.className="quotation";
+
+      const heading=document.createElement("h3");
+      heading.textContent=item.study_area || "Custom Mapping Project";
+      card.appendChild(heading);
+
+      const project=document.createElement("p");
+      project.textContent="Project: "+(item.map_type || "Custom mapping");
+      card.appendChild(project);
+
+      if(item.organization){
+
+        const organization=document.createElement("p");
+        organization.textContent="Organization: "+item.organization;
+        card.appendChild(organization);
+
+      }
+
+      if(item.output_formats){
+
+        const formats=document.createElement("p");
+        const value=Array.isArray(item.output_formats)
+          ? item.output_formats.join(", ")
+          : item.output_formats;
+
+        formats.textContent="Output formats: "+value;
+        card.appendChild(formats);
+
+      }
+
+      if(item.map_scale){
+
+        const scale=document.createElement("p");
+        scale.textContent="Map scale: "+item.map_scale;
+        card.appendChild(scale);
+
+      }
+
+      if(item.resolution){
+
+        const resolution=document.createElement("p");
+        resolution.textContent="Resolution: "+item.resolution;
+        card.appendChild(resolution);
+
+      }
+
+      const amount=document.createElement("p");
+      amount.className="quotation-amount";
+
+      const currency=item.quotation_currency || "INR";
+      const numericAmount=Number(item.quotation_amount);
+
+      amount.textContent=Number.isFinite(numericAmount)
+        ? currency+" "+numericAmount.toLocaleString("en-IN")
+        : "Amount not specified";
+
+      card.appendChild(amount);
+
+      const validity=document.createElement("p");
+      validity.textContent="Valid until: "+formatDate(item.quotation_valid_until);
+      card.appendChild(validity);
+
+      if(item.quotation_details){
+
+        const details=document.createElement("p");
+        details.textContent="Quotation details: "+item.quotation_details;
+        card.appendChild(details);
+
+      }
+
+      const sent=document.createElement("p");
+      sent.textContent="Quotation sent: "+formatDate(item.quotation_sent_at);
+      card.appendChild(sent);
+
+      const response=(item.customer_response || "awaiting_response").toLowerCase();
+
+      const responseLine=document.createElement("p");
+      responseLine.className="response-label";
+
+      if(response==="accepted"){
+
+        responseLine.classList.add("response-accepted");
+        responseLine.textContent="Your response: ACCEPTED";
+
+      }else if(response==="rejected"){
+
+        responseLine.classList.add("response-rejected");
+        responseLine.textContent="Your response: REJECTED";
+
+      }else{
+
+        responseLine.classList.add("response-awaiting");
+        responseLine.textContent="Your response: AWAITING YOUR DECISION";
+
+      }
+
+      card.appendChild(responseLine);
+
+      if(item.customer_response_at){
+
+        const responseDate=document.createElement("p");
+        responseDate.textContent="Response date: "+formatDate(item.customer_response_at);
+        card.appendChild(responseDate);
+
+      }
+
+      const action=document.createElement("a");
+      action.className="quotation-action";
+      action.href="quotation.html?id="+encodeURIComponent(item.id);
+
+      action.textContent=
+        response==="accepted" || response==="rejected"
+          ? "View Quotation"
+          : "View Quotation & Respond";
+
+      card.appendChild(action);
+
+      quotationList.appendChild(card);
+
+    }
+
+  }catch(error){
+
+    showMessage(
+      quotationMessage,
+      "Could not load quotations: "+error.message,
+      "error"
+    );
+
+    quotationList.innerHTML=`
+      <div class="empty">
+        Your quotations could not be loaded. Please try refreshing.
+      </div>`;
+
+  }finally{
+
+    button.disabled=false;
+
+  }
 
 }
 
@@ -578,7 +864,7 @@ async function loadPurchases(){
 
     const product=productMap.get(purchase.product_id);
     const title=product?.title || "Map product";
-    const date=new Date(purchase.created_at).toLocaleDateString("en-IN");
+    const date=formatDate(purchase.created_at);
     const status=(purchase.status || "pending").toLowerCase();
 
     const card=document.createElement("article");
@@ -729,9 +1015,11 @@ async function requestDownload(purchase,button){
 }
 
 
-// REFRESH PURCHASES
+// REFRESH BUTTONS
 
 document.getElementById("refreshButton").addEventListener("click",loadPurchases);
+
+document.getElementById("refreshQuotationsButton").addEventListener("click",loadQuotations);
 
 
 // CUSTOMER LOGOUT
@@ -751,7 +1039,6 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
 
 supabaseClient.auth.onAuthStateChange((event,session)=>{
 
-  // Defer Supabase requests until the auth callback has returned.
   setTimeout(()=>{
 
     if(session){
