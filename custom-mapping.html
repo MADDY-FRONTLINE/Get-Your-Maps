@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +13,6 @@
 :root {
   --bg: #07111f;
   --panel: #101e30;
-  --panel2: #14253a;
   --text: #edf5ff;
   --muted: #9aadc2;
   --cyan: #35d4e8;
@@ -26,23 +25,12 @@ body {
   margin: 0;
   padding: 35px 16px;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at top right, #12324a 0%, transparent 42%),
-    var(--bg);
+  background: radial-gradient(ellipse at top right, #12324a 0%, transparent 42%), var(--bg);
   color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
 }
-
-.container {
-  max-width: 850px;
-  margin: auto;
-}
-
-.header {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
+.container { max-width: 850px; margin: auto; }
+.header { text-align: center; margin-bottom: 30px; }
 .logo {
   color: var(--cyan);
   font-size: 14px;
@@ -51,17 +39,8 @@ body {
   text-transform: uppercase;
   margin-bottom: 18px;
 }
-
-h1 {
-  font-size: clamp(28px, 5vw, 40px);
-  margin: 0 0 12px;
-}
-
-.subtitle {
-  color: var(--muted);
-  line-height: 1.7;
-  font-size: 15px;
-}
+h1 { font-size: clamp(28px, 5vw, 40px); margin: 0 0 12px; }
+.subtitle { color: var(--muted); line-height: 1.7; font-size: 15px; }
 
 .form-card {
   background: linear-gradient(145deg, #122238, #0d1929);
@@ -70,13 +49,7 @@ h1 {
   padding: 30px;
   box-shadow: 0 20px 60px rgba(0,0,0,.25);
 }
-
-.required-note {
-  color: var(--muted);
-  font-size: 13px;
-  margin-bottom: 25px;
-}
-
+.required-note { color: var(--muted); font-size: 13px; margin-bottom: 25px; }
 .section-title {
   color: var(--cyan);
   font-size: 14px;
@@ -87,18 +60,13 @@ h1 {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
 }
-
-.field {
-  margin-bottom: 20px;
-}
-
+.field { margin-bottom: 20px; }
 label, .field-label {
   display: block;
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 9px;
 }
-
 input, select, textarea {
   width: 100%;
   padding: 13px 14px;
@@ -110,39 +78,24 @@ input, select, textarea {
   font-size: 14px;
   outline: none;
 }
-
 input:focus, select:focus, textarea:focus {
   border-color: var(--cyan);
   box-shadow: 0 0 0 2px rgba(53,212,232,.12);
 }
-
-input::placeholder, textarea::placeholder {
-  color: #71859c;
-}
-
-select option {
-  background: var(--panel);
-  color: var(--text);
-}
-
-textarea {
-  min-height: 130px;
-  resize: vertical;
-  line-height: 1.6;
-}
+input::placeholder, textarea::placeholder { color: #71859c; }
+select option { background: var(--panel); color: var(--text); }
+textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
 
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 18px;
 }
-
 .choices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 11px;
 }
-
 .choice {
   display: flex;
   align-items: center;
@@ -156,7 +109,6 @@ textarea {
   cursor: pointer;
   margin: 0;
 }
-
 .choice input {
   width: 16px;
   height: 16px;
@@ -164,34 +116,29 @@ textarea {
   accent-color: var(--cyan);
   flex-shrink: 0;
 }
-
 .upload-box {
   padding: 20px;
   background: var(--input);
   border: 1px dashed #45617b;
   border-radius: 10px;
 }
-
 .upload-box input {
   border: none;
   padding: 8px 0;
   background: transparent;
 }
-
 .help {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.7;
   margin-top: 9px;
 }
-
 #fileList {
   color: var(--cyan);
   font-size: 12px;
   margin-top: 10px;
   line-height: 1.7;
 }
-
 .submit-btn {
   width: 100%;
   padding: 16px;
@@ -205,41 +152,45 @@ textarea {
   cursor: pointer;
   transition: .2s;
 }
-
-.submit-btn:hover {
-  background: #76e8f3;
-  transform: translateY(-1px);
-}
-
-.submit-btn:disabled {
-  opacity: .6;
-  cursor: wait;
-  transform: none;
-}
+.submit-btn:hover { background: #76e8f3; transform: translateY(-1px); }
+.submit-btn:disabled { opacity: .6; cursor: wait; transform: none; }
 
 #formMessage {
   display: none;
-  padding: 14px;
+  padding: 16px;
   border-radius: 9px;
   margin-top: 18px;
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
-
 #formMessage.success {
   display: block;
   background: #10372e;
   border: 1px solid #24775c;
   color: #a8f2d2;
 }
-
 #formMessage.error {
   display: block;
   background: #3c1b24;
   border: 1px solid #8b3949;
   color: #ffc1cb;
 }
-
+.success-title {
+  font-size: 19px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+.account-link {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 12px 18px;
+  background: var(--cyan);
+  color: #04131d;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: bold;
+}
+.account-link:hover { background: #76e8f3; }
 .footer-note {
   color: var(--muted);
   text-align: center;
@@ -247,7 +198,6 @@ textarea {
   line-height: 1.7;
   margin-top: 24px;
 }
-
 @media(max-width:600px) {
   body { padding: 22px 12px; }
   .form-card { padding: 20px 16px; }
@@ -259,148 +209,134 @@ textarea {
 <body>
 <div class="container">
 
-  <header class="header">
-    <div class="logo">Get Your Map</div>
-    <h1>Custom Map Enquiry</h1>
-    <p class="subtitle">
-      Tell us about your study area and mapping requirements.
-      Our team can review your project and discuss a suitable mapping solution.
-    </p>
-  </header>
-
-  <main class="form-card">
-
-    <p class="required-note">Fields marked with * are required.</p>
-
-    <form id="customMapForm">
-
-      <div class="section-title">Contact Information</div>
-
-      <div class="field">
-        <label for="customerName">Full Name *</label>
-        <input id="customerName" type="text" required maxlength="150"
-          placeholder="Enter your full name">
-      </div>
-
-      <div class="grid">
-        <div class="field">
-          <label for="customerEmail">Email Address *</label>
-          <input id="customerEmail" type="email" required maxlength="254"
-            placeholder="name@example.com">
-        </div>
-
-        <div class="field">
-          <label for="organization">Organisation / Institution</label>
-          <input id="organization" type="text" maxlength="200"
-            placeholder="University, company or institution">
-        </div>
-      </div>
-
-      <div class="section-title">Mapping Requirements</div>
-
-      <div class="field">
-        <label for="studyArea">Study Area / Location *</label>
-        <input id="studyArea" type="text" required maxlength="300"
-          placeholder="Enter village, district, state, region or coordinates">
-      </div>
-
-      <div class="field">
-        <label for="mapType">Required Mapping Service *</label>
-        <select id="mapType" required>
-          <option value="">Select mapping service</option>
-          <option>Geological Mapping</option>
-          <option>Geomorphological Mapping</option>
-          <option>Remote Sensing / Satellite Image Analysis</option>
-          <option>Lineament / Structural Mapping</option>
-          <option>Land Use / Land Cover Mapping</option>
-          <option>Seismotectonic Mapping</option>
-          <option>Topographic / Contour Mapping</option>
-          <option>GIS Data Preparation</option>
-          <option>Multiple Mapping Services</option>
-          <option>Other Custom Mapping</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <span class="field-label">Required Output Formats *</span>
-        <div class="choices">
-          <label class="choice"><input type="checkbox" name="formats" value="PDF"> PDF Map</label>
-          <label class="choice"><input type="checkbox" name="formats" value="Shapefile"> Shapefile</label>
-          <label class="choice"><input type="checkbox" name="formats" value="GeoPackage"> GeoPackage</label>
-          <label class="choice"><input type="checkbox" name="formats" value="GeoJSON"> GeoJSON</label>
-          <label class="choice"><input type="checkbox" name="formats" value="GeoTIFF"> GeoTIFF</label>
-          <label class="choice"><input type="checkbox" name="formats" value="Other / To be discussed"> Other / To be discussed</label>
-        </div>
-      </div>
-
-      <div class="grid">
-        <div class="field">
-          <label for="mapScale">Required Map Scale</label>
-          <input id="mapScale" type="text" placeholder="e.g. 1:50,000">
-        </div>
-
-        <div class="field">
-          <label for="resolution">Required Resolution</label>
-          <input id="resolution" type="text" placeholder="e.g. 10 metres, 30 metres">
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="deadline">Expected Delivery Date</label>
-        <input id="deadline" type="date">
-      </div>
-
-      <div class="field">
-        <label for="referenceData">Reference Data Available?</label>
-        <select id="referenceData">
-          <option value="">Select an option</option>
-          <option value="Yes, I have reference data">Yes, I have reference data</option>
-          <option value="No, data is required">No, data is required</option>
-          <option value="Need guidance">Need guidance</option>
-        </select>
-      </div>
-
-      <div class="section-title">Study Area Files</div>
-
-      <div class="field">
-        <label for="boundaryFiles">Upload Study Area / Boundary Files</label>
-        <div class="upload-box">
-          <input
-            id="boundaryFiles"
-            type="file"
-            multiple
-            accept=".kml,.kmz,.geojson,.json,.zip,.gpkg"
-          >
-          <div class="help">
-            Accepted: KML, KMZ, GeoJSON, JSON, ZIP (including shapefile
-            components), GPKG.<br>
-            Maximum 50 MB per file. Do not upload confidential or sensitive information.
-          </div>
-          <div id="fileList"></div>
-        </div>
-      </div>
-
-      <div class="section-title">Additional Information</div>
-
-      <div class="field">
-        <label for="requirements">Project Requirements / Additional Details</label>
-        <textarea id="requirements" maxlength="10000"
-          placeholder="Describe your project, required map layers, data sources, geographic coverage, intended use or any other instructions..."></textarea>
-      </div>
-
-      <div id="formMessage" role="status" aria-live="polite"></div>
-
-      <button class="submit-btn" id="submitButton" type="submit">
-        Submit Custom Map Enquiry ↗
-      </button>
-
-    </form>
-  </main>
-
-  <p class="footer-note">
-    Your submitted enquiry will be reviewed by Get Your Map.
-    Submission does not automatically confirm project acceptance or delivery.
+<header class="header">
+  <div class="logo">Get Your Map</div>
+  <h1>Custom Map Enquiry</h1>
+  <p class="subtitle">
+    Tell us about your study area and mapping requirements.
+    Our team can review your project and discuss a suitable mapping solution.
   </p>
+</header>
+
+<main class="form-card">
+<p class="required-note">Fields marked with * are required.</p>
+
+<form id="customMapForm">
+
+<div class="section-title">Contact Information</div>
+
+<div class="field">
+<label for="customerName">Full Name *</label>
+<input id="customerName" type="text" required maxlength="150" placeholder="Enter your full name">
+</div>
+
+<div class="grid">
+<div class="field">
+<label for="customerEmail">Email Address *</label>
+<input id="customerEmail" type="email" required maxlength="254" placeholder="name@example.com">
+</div>
+<div class="field">
+<label for="organization">Organisation / Institution</label>
+<input id="organization" type="text" maxlength="200" placeholder="University, company or institution">
+</div>
+</div>
+
+<div class="section-title">Mapping Requirements</div>
+
+<div class="field">
+<label for="studyArea">Study Area / Location *</label>
+<input id="studyArea" type="text" required maxlength="300" placeholder="Enter village, district, state, region or coordinates">
+</div>
+
+<div class="field">
+<label for="mapType">Required Mapping Service *</label>
+<select id="mapType" required>
+<option value="">Select mapping service</option>
+<option>Geological Mapping</option>
+<option>Geomorphological Mapping</option>
+<option>Remote Sensing / Satellite Image Analysis</option>
+<option>Lineament / Structural Mapping</option>
+<option>Land Use / Land Cover Mapping</option>
+<option>Seismotectonic Mapping</option>
+<option>Topographic / Contour Mapping</option>
+<option>GIS Data Preparation</option>
+<option>Multiple Mapping Services</option>
+<option>Other Custom Mapping</option>
+</select>
+</div>
+
+<div class="field">
+<span class="field-label">Required Output Formats *</span>
+<div class="choices">
+<label class="choice"><input type="checkbox" name="formats" value="PDF"> PDF Map</label>
+<label class="choice"><input type="checkbox" name="formats" value="Shapefile"> Shapefile</label>
+<label class="choice"><input type="checkbox" name="formats" value="GeoPackage"> GeoPackage</label>
+<label class="choice"><input type="checkbox" name="formats" value="GeoJSON"> GeoJSON</label>
+<label class="choice"><input type="checkbox" name="formats" value="GeoTIFF"> GeoTIFF</label>
+<label class="choice"><input type="checkbox" name="formats" value="Other / To be discussed"> Other / To be discussed</label>
+</div>
+</div>
+
+<div class="grid">
+<div class="field">
+<label for="mapScale">Required Map Scale</label>
+<input id="mapScale" type="text" placeholder="e.g. 1:50,000">
+</div>
+<div class="field">
+<label for="resolution">Required Resolution</label>
+<input id="resolution" type="text" placeholder="e.g. 10 metres, 30 metres">
+</div>
+</div>
+
+<div class="field">
+<label for="deadline">Expected Delivery Date</label>
+<input id="deadline" type="date">
+</div>
+
+<div class="field">
+<label for="referenceData">Reference Data Available?</label>
+<select id="referenceData">
+<option value="">Select an option</option>
+<option value="Yes, I have reference data">Yes, I have reference data</option>
+<option value="No, data is required">No, data is required</option>
+<option value="Need guidance">Need guidance</option>
+</select>
+</div>
+
+<div class="section-title">Study Area Files</div>
+
+<div class="field">
+<label for="boundaryFiles">Upload Study Area / Boundary Files</label>
+<div class="upload-box">
+<input id="boundaryFiles" type="file" multiple accept=".kml,.kmz,.geojson,.json,.zip,.gpkg">
+<div class="help">
+Accepted: KML, KMZ, GeoJSON, JSON, ZIP (including shapefile components), GPKG.<br>
+Maximum 50 MB per file. Do not upload confidential or sensitive information.
+</div>
+<div id="fileList"></div>
+</div>
+</div>
+
+<div class="section-title">Additional Information</div>
+
+<div class="field">
+<label for="requirements">Project Requirements / Additional Details</label>
+<textarea id="requirements" maxlength="10000" placeholder="Describe your project, required map layers, data sources, geographic coverage, intended use or any other instructions..."></textarea>
+</div>
+
+<div id="formMessage" role="status" aria-live="polite"></div>
+
+<button class="submit-btn" id="submitButton" type="submit">
+Submit Custom Map Enquiry ↗
+</button>
+
+</form>
+</main>
+
+<p class="footer-note">
+Your submitted enquiry will be reviewed by Get Your Map.
+Submission does not automatically confirm project acceptance or delivery.
+</p>
 
 </div>
 
@@ -418,25 +354,15 @@ const message = document.getElementById("formMessage");
 const submitButton = document.getElementById("submitButton");
 const fileInput = document.getElementById("boundaryFiles");
 
-const allowedExtensions = [
-  "kml", "kmz", "geojson", "json", "zip", "gpkg"
-];
-
+const allowedExtensions = ["kml", "kmz", "geojson", "json", "zip", "gpkg"];
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
-// Prefill contact details passed from the homepage.
 const params = new URLSearchParams(window.location.search);
 
-document.getElementById("customerName").value =
-  params.get("name") || "";
+document.getElementById("customerName").value = params.get("name") || "";
+document.getElementById("customerEmail").value = params.get("email") || "";
+document.getElementById("studyArea").value = params.get("area") || "";
 
-document.getElementById("customerEmail").value =
-  params.get("email") || "";
-
-document.getElementById("studyArea").value =
-  params.get("area") || "";
-
-// Display selected files and validate their size/type.
 fileInput.addEventListener("change", function() {
   const files = Array.from(fileInput.files);
   const fileList = document.getElementById("fileList");
@@ -454,8 +380,7 @@ fileInput.addEventListener("change", function() {
 
     if (file.size > MAX_FILE_SIZE) {
       fileInput.value = "";
-      fileList.textContent =
-        "File exceeds the 50 MB limit: " + file.name;
+      fileList.textContent = "File exceeds the 50 MB limit: " + file.name;
       return;
     }
   }
@@ -468,6 +393,46 @@ fileInput.addEventListener("change", function() {
 function showMessage(text, type) {
   message.textContent = text;
   message.className = type;
+}
+
+function showSuccessMessage(email) {
+  message.className = "success";
+
+  const title = document.createElement("div");
+  title.className = "success-title";
+  title.textContent = "✓ Enquiry submitted successfully!";
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent =
+    "Thank you for choosing Get Your Map. Your enquiry has been received and will be reviewed by our team.";
+
+  const instruction = document.createElement("p");
+  instruction.textContent =
+    "Important: To view and respond to your quotation later, you must create a customer account.";
+
+  const emailNote = document.createElement("p");
+  emailNote.textContent =
+    "Register using this same email address: " + email;
+
+  const link = document.createElement("a");
+  link.className = "account-link";
+  link.href = "account.html";
+  link.textContent = "Create Customer Account →";
+
+  const loginNote = document.createElement("p");
+  loginNote.textContent =
+    "Already have an account? Open the same account page and log in.";
+
+  message.replaceChildren(
+    title,
+    paragraph,
+    instruction,
+    emailNote,
+    link,
+    loginNote
+  );
+
+  message.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 form.addEventListener("submit", async function(event) {
@@ -498,6 +463,9 @@ form.addEventListener("submit", async function(event) {
     }
   }
 
+  const customerEmail =
+    document.getElementById("customerEmail").value.trim();
+
   submitButton.disabled = true;
   submitButton.textContent = "Submitting Enquiry...";
   message.className = "";
@@ -506,7 +474,6 @@ form.addEventListener("submit", async function(event) {
   const uploadedPaths = [];
 
   try {
-    // Upload boundary files to the private Supabase bucket.
     for (const file of files) {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const uniqueName =
@@ -517,19 +484,16 @@ form.addEventListener("submit", async function(event) {
       const { error: uploadError } = await supabaseClient
         .storage
         .from("custom-map-uploads")
-        .upload(path, file, {
-          upsert: false
-        });
+        .upload(path, file, { upsert: false });
 
       if (uploadError) throw uploadError;
 
       uploadedPaths.push(path);
     }
 
-    // Save the complete enquiry in the database.
     const enquiry = {
       customer_name: document.getElementById("customerName").value.trim(),
-      email: document.getElementById("customerEmail").value.trim(),
+      email: customerEmail,
       organization: document.getElementById("organization").value.trim() || null,
       study_area: document.getElementById("studyArea").value.trim(),
       map_type: document.getElementById("mapType").value,
@@ -549,10 +513,7 @@ form.addEventListener("submit", async function(event) {
 
     if (insertError) throw insertError;
 
-    showMessage(
-      "Your detailed custom map enquiry has been submitted successfully. Thank you! We will review your requirements.",
-      "success"
-    );
+    showSuccessMessage(customerEmail);
 
     form.reset();
     document.getElementById("fileList").textContent = "";
@@ -574,3 +535,4 @@ form.addEventListener("submit", async function(event) {
 
 </body>
 </html>
+```
