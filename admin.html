@@ -243,13 +243,97 @@ button:disabled {opacity:.55;cursor:wait}
   margin-top:8px;
 }
 
+/* PROJECT PROGRESS MANAGER */
+.progress-box {
+  grid-column:1 / -1;
+  background:#142438;
+  border:1px solid #31516b;
+  border-radius:10px;
+  padding:17px;
+  margin-top:15px;
+}
+.progress-box h3 {color:#75d8e8}
+.progress-form {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.progress-field {min-width:0}
+.progress-field.full-width {grid-column:1 / -1}
+.progress-field label {margin-top:10px}
+.progress-form textarea {min-height:110px}
+.progress-checkbox {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:15px 0;
+}
+.progress-checkbox input {
+  width:auto;
+  margin:0;
+  accent-color:var(--accent);
+}
+.progress-history {
+  margin-top:18px;
+  border-top:1px solid var(--border);
+  padding-top:15px;
+}
+.progress-entry {
+  background:#0b1422;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:13px;
+  margin:10px 0;
+}
+.progress-entry strong {color:#75d8e8}
+.progress-entry p {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  margin:8px 0;
+}
+.progress-bar {
+  height:9px;
+  background:#26364d;
+  border-radius:10px;
+  overflow:hidden;
+  margin:10px 0;
+}
+.progress-bar-fill {
+  height:100%;
+  background:var(--accent);
+  border-radius:10px;
+  transition:width .3s ease;
+}
+.progress-meta {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.7;
+}
+.progress-visibility {
+  display:inline-block;
+  margin-top:8px;
+  padding:4px 9px;
+  border-radius:20px;
+  background:#26364d;
+  font-size:11px;
+}
+.progress-visibility.visible {
+  background:#174d3e;
+  color:#a5f0cf;
+}
+.progress-visibility.private {
+  background:#594a24;
+  color:#ffe2a0;
+}
+
 @media(max-width:750px) {
   .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .enquiry-details {grid-template-columns:1fr}
 }
 @media(max-width:650px) {
   body {padding:15px}
-  .grid,.quotation-grid {grid-template-columns:1fr}
+  .grid,.quotation-grid,.progress-form {grid-template-columns:1fr}
+  .progress-field.full-width {grid-column:auto}
   .panel {padding:17px}
   .filter-row {grid-template-columns:1fr}
 }
@@ -978,7 +1062,6 @@ function addQuotationManager(parent,item) {
       return;
     }
 
-    // Ensure current edits have been saved.
     if (
       amount.value.trim() !== String(item.quotation_amount) ||
       details.value.trim() !== (item.quotation_details || "") ||
@@ -1097,6 +1180,344 @@ function addQuotationManager(parent,item) {
   );
 
   parent.appendChild(box);
+}
+
+/* --------------------------------------------------
+   PROJECT PROGRESS MANAGER
+-------------------------------------------------- */
+
+const PROJECT_STAGES = [
+  {value:"project_accepted",label:"Project Accepted"},
+  {value:"data_collection",label:"Data Collection"},
+  {value:"gis_processing",label:"GIS Processing"},
+  {value:"quality_check",label:"Quality Checking"},
+  {value:"final_preparation",label:"Final Preparation"},
+  {value:"completed",label:"Completed"},
+  {value:"on_hold",label:"On Hold"}
+];
+
+function projectStageLabel(value) {
+  const stage = PROJECT_STAGES.find(
+    item => item.value === value
+  );
+
+  return stage ? stage.label : value;
+}
+
+function addProjectProgressManager(parent,item) {
+
+  const box = document.createElement("div");
+  box.className = "progress-box";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Project Progress Manager";
+
+  box.appendChild(heading);
+
+  const isAccepted =
+    item.customer_response === "accepted" ||
+    item.quotation_status === "accepted";
+
+  if (!isAccepted) {
+    const notice = document.createElement("p");
+    notice.textContent =
+      "Progress management is available after the customer accepts the quotation.";
+
+    box.appendChild(notice);
+    parent.appendChild(box);
+    return;
+  }
+
+  const form = document.createElement("div");
+  form.className = "progress-form";
+
+  function createField(labelText,type,options={}) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "progress-field";
+
+    if (options.fullWidth) {
+      wrapper.classList.add("full-width");
+    }
+
+    const label = document.createElement("label");
+    label.textContent = labelText;
+
+    let input;
+
+    if (type === "select") {
+      input = document.createElement("select");
+
+      PROJECT_STAGES.forEach(stage => {
+        const option = document.createElement("option");
+        option.value = stage.value;
+        option.textContent = stage.label;
+        input.appendChild(option);
+      });
+
+    } else if (type === "textarea") {
+      input = document.createElement("textarea");
+      input.placeholder = options.placeholder || "";
+      input.maxLength = 3000;
+
+    } else {
+      input = document.createElement("input");
+      input.type = type;
+    }
+
+    if (options.value !== undefined) input.value = options.value;
+    if (options.min !== undefined) input.min = options.min;
+    if (options.max !== undefined) input.max = options.max;
+    if (options.step !== undefined) input.step = options.step;
+
+    wrapper.append(label,input);
+    form.appendChild(wrapper);
+
+    return input;
+  }
+
+  const stage = createField(
+    "Project Stage",
+    "select"
+  );
+
+  const percentage = createField(
+    "Progress Percentage (%)",
+    "number",
+    {
+      value:"0",
+      min:"0",
+      max:"100",
+      step:"1"
+    }
+  );
+
+  const expectedDate = createField(
+    "Expected Completion Date",
+    "date"
+  );
+
+  const notes = createField(
+    "Progress Update / Notes",
+    "textarea",
+    {
+      fullWidth:true,
+      placeholder:
+        "Describe completed work, current activities, findings or next steps..."
+    }
+  );
+
+  const visibilityWrapper = document.createElement("label");
+  visibilityWrapper.className = "progress-checkbox";
+
+  const visibility = document.createElement("input");
+  visibility.type = "checkbox";
+  visibility.checked = true;
+
+  const visibilityText = document.createElement("span");
+  visibilityText.textContent =
+    "Make this update visible to the customer";
+
+  visibilityWrapper.append(visibility,visibilityText);
+
+  const saveButton = document.createElement("button");
+  saveButton.type = "button";
+  saveButton.textContent = "Save Progress Update";
+
+  const messageBox = document.createElement("div");
+  messageBox.className = "status";
+  messageBox.setAttribute("aria-live","polite");
+
+  const historyHeading = document.createElement("h3");
+  historyHeading.textContent = "Project Progress History";
+  historyHeading.style.marginTop = "20px";
+
+  const history = document.createElement("div");
+  history.className = "progress-history";
+  history.textContent = "Loading progress history...";
+
+  async function loadProgressHistory() {
+    history.textContent = "Loading progress history...";
+
+    const {data,error} = await db
+      .from("custom_map_progress_updates")
+      .select("*")
+      .eq("request_id",item.id)
+      .order("created_at",{ascending:false});
+
+    if (error) {
+      history.textContent =
+        "Could not load progress history: " + error.message;
+      return;
+    }
+
+    history.replaceChildren();
+
+    if (!data || data.length === 0) {
+      history.textContent = "No progress updates have been added yet.";
+      return;
+    }
+
+    data.forEach(update => {
+      const entry = document.createElement("div");
+      entry.className = "progress-entry";
+
+      const title = document.createElement("strong");
+      title.textContent = projectStageLabel(update.stage);
+
+      const progressText = document.createElement("div");
+      progressText.textContent =
+        "Progress: " + update.progress_percent + "%";
+
+      const bar = document.createElement("div");
+      bar.className = "progress-bar";
+
+      const fill = document.createElement("div");
+      fill.className = "progress-bar-fill";
+      fill.style.width =
+        Math.max(0,Math.min(100,Number(update.progress_percent))) + "%";
+
+      bar.appendChild(fill);
+
+      const updateNote = document.createElement("p");
+      updateNote.textContent =
+        update.update_note || "No additional notes provided.";
+
+      const meta = document.createElement("div");
+      meta.className = "progress-meta";
+
+      const updatedDate = document.createElement("div");
+      updatedDate.textContent =
+        "Updated: " + formatDate(update.created_at);
+
+      const completionDate = document.createElement("div");
+      completionDate.textContent =
+        "Expected completion: " +
+        (update.expected_completion_date || "Not specified");
+
+      const visibilityLabel = document.createElement("span");
+      visibilityLabel.className =
+        "progress-visibility " +
+        (update.is_customer_visible ? "visible" : "private");
+
+      visibilityLabel.textContent =
+        update.is_customer_visible
+          ? "Customer Visible"
+          : "Admin Only";
+
+      meta.append(
+        updatedDate,
+        completionDate,
+        visibilityLabel
+      );
+
+      entry.append(
+        title,
+        progressText,
+        bar,
+        updateNote,
+        meta
+      );
+
+      history.appendChild(entry);
+    });
+  }
+
+  saveButton.addEventListener("click",async () => {
+    const progressValue = percentage.value.trim();
+    const progress = Number(progressValue);
+
+    if (
+      progressValue === "" ||
+      !Number.isInteger(progress) ||
+      progress < 0 ||
+      progress > 100
+    ) {
+      messageBox.textContent =
+        "Enter a whole-number progress percentage between 0 and 100.";
+      messageBox.className = "status error";
+      return;
+    }
+
+    if (
+      stage.value === "completed" &&
+      progress !== 100
+    ) {
+      messageBox.textContent =
+        "A completed project must have 100% progress.";
+      messageBox.className = "status error";
+      return;
+    }
+
+    if (
+      progress === 100 &&
+      stage.value !== "completed"
+    ) {
+      messageBox.textContent =
+        "Select Completed when project progress reaches 100%.";
+      messageBox.className = "status error";
+      return;
+    }
+
+    if (
+      expectedDate.value &&
+      expectedDate.value < new Date().toISOString().slice(0,10)
+    ) {
+      messageBox.textContent =
+        "Expected completion date cannot be in the past.";
+      messageBox.className = "status error";
+      return;
+    }
+
+    saveButton.disabled = true;
+    messageBox.textContent = "Saving project progress...";
+    messageBox.className = "status";
+
+    try {
+      const progressData = {
+        request_id:item.id,
+        stage:stage.value,
+        progress_percent:progress,
+        update_note:notes.value.trim() || null,
+        expected_completion_date:expectedDate.value || null,
+        is_customer_visible:visibility.checked
+      };
+
+      const {error} = await db
+        .from("custom_map_progress_updates")
+        .insert(progressData);
+
+      if (error) throw error;
+
+      messageBox.textContent =
+        "Progress update saved successfully.";
+      messageBox.className = "status success";
+
+      notes.value = "";
+
+      await loadProgressHistory();
+
+    } catch(error) {
+      messageBox.textContent =
+        "Could not save progress: " + error.message;
+      messageBox.className = "status error";
+
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  box.append(
+    form,
+    visibilityWrapper,
+    saveButton,
+    messageBox,
+    historyHeading,
+    history
+  );
+
+  parent.appendChild(box);
+
+  loadProgressHistory();
 }
 
 /* --------------------------------------------------
@@ -1366,6 +1787,9 @@ function renderEnquiries() {
 
     filesBox.append(filesHeading,filesContainer);
     details.appendChild(filesBox);
+
+    /* PROJECT PROGRESS MANAGER */
+    addProjectProgressManager(details,item);
 
     /* QUOTATION MANAGEMENT */
     addQuotationManager(details,item);
