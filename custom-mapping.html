@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -83,6 +83,11 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 2px rgba(53,212,232,.12);
 }
 input::placeholder, textarea::placeholder { color: #71859c; }
+input[readonly] {
+  background: #14283b;
+  color: #b8d7e8;
+  cursor: not-allowed;
+}
 select option { background: var(--panel); color: var(--text); }
 textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
 
@@ -191,6 +196,19 @@ textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
   font-weight: bold;
 }
 .account-link:hover { background: #76e8f3; }
+
+#authLoading {
+  background: linear-gradient(145deg, #122238, #0d1929);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 35px 25px;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+#formArea { display: none; }
+
 .footer-note {
   color: var(--muted);
   text-align: center;
@@ -218,6 +236,16 @@ textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
   </p>
 </header>
 
+<!-- AUTHENTICATION CHECK -->
+
+<div id="authLoading">
+  Checking your customer account... Please wait.
+</div>
+
+<!-- ENQUIRY FORM: SHOWN ONLY AFTER AUTHENTICATION -->
+
+<div id="formArea">
+
 <main class="form-card">
 <p class="required-note">Fields marked with * are required.</p>
 
@@ -232,8 +260,9 @@ textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
 
 <div class="grid">
 <div class="field">
-<label for="customerEmail">Email Address *</label>
-<input id="customerEmail" type="email" required maxlength="254" placeholder="name@example.com">
+<label for="customerEmail">Account Email Address *</label>
+<input id="customerEmail" type="email" required maxlength="254" readonly>
+<div class="help">This is your registered account email and cannot be changed here.</div>
 </div>
 <div class="field">
 <label for="organization">Organisation / Institution</label>
@@ -333,6 +362,8 @@ Submit Custom Map Enquiry ↗
 </form>
 </main>
 
+</div>
+
 <p class="footer-note">
 Your submitted enquiry will be reviewed by Get Your Map.
 Submission does not automatically confirm project acceptance or delivery.
@@ -353,23 +384,127 @@ const form = document.getElementById("customMapForm");
 const message = document.getElementById("formMessage");
 const submitButton = document.getElementById("submitButton");
 const fileInput = document.getElementById("boundaryFiles");
+const formArea = document.getElementById("formArea");
+const authLoading = document.getElementById("authLoading");
 
 const allowedExtensions = ["kml", "kmz", "geojson", "json", "zip", "gpkg"];
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
-const params = new URLSearchParams(window.location.search);
+let currentUser = null;
+let redirectingToLogin = false;
 
-document.getElementById("customerName").value = params.get("name") || "";
-document.getElementById("customerEmail").value = params.get("email") || "";
-document.getElementById("studyArea").value = params.get("area") || "";
+
+// REDIRECT UNAUTHENTICATED VISITORS TO ACCOUNT PAGE
+
+function redirectToLogin(){
+
+  if(redirectingToLogin) return;
+
+  redirectingToLogin = true;
+
+  const accountURL = new URL("account.html", window.location.href);
+  accountURL.searchParams.set("next", "custom-mapping.html");
+
+  window.location.replace(accountURL.toString());
+
+}
+
+
+// AUTHENTICATION INITIALIZATION
+
+async function initializeCustomMapping(){
+
+  try{
+
+    const {data,error} = await supabaseClient.auth.getSession();
+
+    if(error) throw error;
+
+    if(!data.session || !data.session.user){
+      redirectToLogin();
+      return;
+    }
+
+    currentUser = data.session.user;
+
+    // Verify the authenticated user with Supabase.
+    const {data:userData,error:userError} =
+      await supabaseClient.auth.getUser();
+
+    if(userError || !userData.user){
+      redirectToLogin();
+      return;
+    }
+
+    currentUser = userData.user;
+
+    showAuthenticatedForm(currentUser);
+
+  }catch(error){
+
+    console.error("Authentication check failed:",error);
+
+    authLoading.textContent =
+      "We could not verify your login session. Redirecting you to your account...";
+
+    redirectToLogin();
+
+  }
+
+}
+
+
+// DISPLAY FORM FOR AUTHENTICATED CUSTOMER
+
+function showAuthenticatedForm(user){
+
+  if(!user || !user.id || !user.email){
+    redirectToLogin();
+    return;
+  }
+
+  authLoading.style.display = "none";
+  formArea.style.display = "block";
+
+  const params = new URLSearchParams(window.location.search);
+
+  const fullName = user.user_metadata?.full_name || "";
+
+  document.getElementById("customerName").value =
+    fullName || params.get("name") || "";
+
+  // Always use the authenticated account email.
+  document.getElementById("customerEmail").value = user.email;
+
+  // Preserve the optional study-area prefill.
+  document.getElementById("studyArea").value =
+    params.get("area") || "";
+
+}
+
+
+// HANDLE SESSION LOGOUT OR EXPIRY
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+
+  if(event === "SIGNED_OUT" || !session){
+    redirectToLogin();
+  }
+
+});
+
+
+// FILE VALIDATION
 
 fileInput.addEventListener("change", function() {
+
   const files = Array.from(fileInput.files);
   const fileList = document.getElementById("fileList");
 
   fileList.textContent = "";
 
   for (const file of files) {
+
     const extension = file.name.split(".").pop().toLowerCase();
 
     if (!allowedExtensions.includes(extension)) {
@@ -383,19 +518,30 @@ fileInput.addEventListener("change", function() {
       fileList.textContent = "File exceeds the 50 MB limit: " + file.name;
       return;
     }
+
   }
 
   fileList.textContent = files.length
     ? files.map(file => file.name).join(" • ")
     : "No files selected.";
+
 });
 
+
+// MESSAGE DISPLAY
+
 function showMessage(text, type) {
+
   message.textContent = text;
   message.className = type;
+
 }
 
+
+// SUCCESS MESSAGE
+
 function showSuccessMessage(email) {
+
   message.className = "success";
 
   const title = document.createElement("div");
@@ -406,37 +552,43 @@ function showSuccessMessage(email) {
   paragraph.textContent =
     "Thank you for choosing Get Your Map. Your enquiry has been received and will be reviewed by our team.";
 
-  const instruction = document.createElement("p");
-  instruction.textContent =
-    "Important: To view and respond to your quotation later, you must create a customer account.";
-
   const emailNote = document.createElement("p");
   emailNote.textContent =
-    "Register using this same email address: " + email;
+    "Your enquiry is linked to your customer account: " + email;
 
-  const link = document.createElement("a");
-  link.className = "account-link";
-  link.href = "account.html";
-  link.textContent = "Create Customer Account →";
+  const accountLink = document.createElement("a");
+  accountLink.className = "account-link";
+  accountLink.href = "account.html";
+  accountLink.textContent = "Go to My Account →";
 
-  const loginNote = document.createElement("p");
-  loginNote.textContent =
-    "Already have an account? Open the same account page and log in.";
+  const nextNote = document.createElement("p");
+  nextNote.textContent =
+    "You can log in to your account later to view your quotation and respond to it.";
 
   message.replaceChildren(
     title,
     paragraph,
-    instruction,
     emailNote,
-    link,
-    loginNote
+    accountLink,
+    nextNote
   );
 
   message.scrollIntoView({ behavior: "smooth", block: "center" });
+
 }
 
+
+// FORM SUBMISSION
+
 form.addEventListener("submit", async function(event) {
+
   event.preventDefault();
+
+  if(!currentUser){
+    showMessage("Your login session is unavailable. Please log in again.","error");
+    redirectToLogin();
+    return;
+  }
 
   const formats = Array.from(
     document.querySelectorAll('input[name="formats"]:checked')
@@ -450,6 +602,7 @@ form.addEventListener("submit", async function(event) {
   const files = Array.from(fileInput.files);
 
   for (const file of files) {
+
     const extension = file.name.split(".").pop().toLowerCase();
 
     if (!allowedExtensions.includes(extension)) {
@@ -461,25 +614,58 @@ form.addEventListener("submit", async function(event) {
       showMessage("A file exceeds the 50 MB limit.", "error");
       return;
     }
+
   }
 
-  const customerEmail =
-    document.getElementById("customerEmail").value.trim();
-
   submitButton.disabled = true;
-  submitButton.textContent = "Submitting Enquiry...";
+  submitButton.textContent = "Verifying Account...";
+
   message.className = "";
   message.style.display = "none";
 
   const uploadedPaths = [];
 
   try {
+
+    // VERIFY THE SESSION AGAIN BEFORE SUBMISSION.
+
+    const {data:sessionData,error:sessionError} =
+      await supabaseClient.auth.getSession();
+
+    if(sessionError) throw sessionError;
+
+    if(!sessionData.session){
+      throw new Error("Your login session has expired. Please log in again.");
+    }
+
+    const {data:userData,error:userError} =
+      await supabaseClient.auth.getUser();
+
+    if(userError || !userData.user){
+      throw new Error("Unable to verify your customer account. Please log in again.");
+    }
+
+    const authenticatedUser = userData.user;
+
+    if(!authenticatedUser.email || !authenticatedUser.id){
+      throw new Error("Your account information is incomplete. Please contact support.");
+    }
+
+    currentUser = authenticatedUser;
+
+    // UPLOAD BOUNDARY FILES
+
+    submitButton.textContent = "Uploading Files...";
+
     for (const file of files) {
+
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
       const uniqueName =
         Date.now() + "_" + crypto.randomUUID() + "_" + safeName;
 
-      const path = "enquiries/" + uniqueName;
+      const path =
+        authenticatedUser.id + "/" + uniqueName;
 
       const { error: uploadError } = await supabaseClient
         .storage
@@ -489,23 +675,56 @@ form.addEventListener("submit", async function(event) {
       if (uploadError) throw uploadError;
 
       uploadedPaths.push(path);
+
     }
 
+    // PREPARE ENQUIRY WITH AUTHENTICATED CUSTOMER ID
+
     const enquiry = {
-      customer_name: document.getElementById("customerName").value.trim(),
-      email: customerEmail,
-      organization: document.getElementById("organization").value.trim() || null,
-      study_area: document.getElementById("studyArea").value.trim(),
-      map_type: document.getElementById("mapType").value,
+
+      customer_user_id: authenticatedUser.id,
+
+      customer_name:
+        document.getElementById("customerName").value.trim(),
+
+      // Email always comes from the authenticated account.
+      email: authenticatedUser.email,
+
+      organization:
+        document.getElementById("organization").value.trim() || null,
+
+      study_area:
+        document.getElementById("studyArea").value.trim(),
+
+      map_type:
+        document.getElementById("mapType").value,
+
       output_formats: formats,
-      map_scale: document.getElementById("mapScale").value.trim() || null,
-      resolution: document.getElementById("resolution").value.trim() || null,
-      deadline: document.getElementById("deadline").value || null,
-      reference_data: document.getElementById("referenceData").value || null,
-      requirements: document.getElementById("requirements").value.trim() || null,
+
+      map_scale:
+        document.getElementById("mapScale").value.trim() || null,
+
+      resolution:
+        document.getElementById("resolution").value.trim() || null,
+
+      deadline:
+        document.getElementById("deadline").value || null,
+
+      reference_data:
+        document.getElementById("referenceData").value || null,
+
+      requirements:
+        document.getElementById("requirements").value.trim() || null,
+
       boundary_file_paths: uploadedPaths,
+
       status: "new"
+
     };
+
+    // SAVE ENQUIRY
+
+    submitButton.textContent = "Saving Enquiry...";
 
     const { error: insertError } = await supabaseClient
       .from("custom_map_requests")
@@ -513,26 +732,50 @@ form.addEventListener("submit", async function(event) {
 
     if (insertError) throw insertError;
 
-    showSuccessMessage(customerEmail);
+    showSuccessMessage(authenticatedUser.email);
 
     form.reset();
+
+    // Restore authenticated customer's details after resetting the form.
+    document.getElementById("customerName").value =
+      authenticatedUser.user_metadata?.full_name || "";
+
+    document.getElementById("customerEmail").value =
+      authenticatedUser.email;
+
     document.getElementById("fileList").textContent = "";
 
   } catch (error) {
+
     console.error("Custom map submission error:", error);
 
     showMessage(
-      "We could not submit your enquiry. Please try again. If the problem continues, contact us.",
+      "We could not submit your enquiry: " + error.message,
       "error"
     );
 
+    if(
+      error.message.toLowerCase().includes("session") ||
+      error.message.toLowerCase().includes("jwt")
+    ){
+      redirectToLogin();
+    }
+
   } finally {
+
     submitButton.disabled = false;
     submitButton.textContent = "Submit Custom Map Enquiry ↗";
+
   }
+
 });
+
+
+// START PAGE
+
+initializeCustomMapping();
+
 </script>
 
 </body>
 </html>
-```
