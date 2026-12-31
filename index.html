@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://oginkopyvcuptgozdyug.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/globe.gl"></script>
+
 <style>
 :root{
  --bg:#06101d;--bg2:#091827;--panel:#102238;--panel2:#142b43;
@@ -53,7 +53,9 @@ header{position:sticky;top:0;z-index:50;background:rgba(5,13,24,.88);backdrop-fi
 .hero-trust{display:flex;gap:20px;flex-wrap:wrap;margin-top:27px;color:#a5b9cb;font-size:10px;letter-spacing:.45px}
 .hero-trust span{display:flex;align-items:center;gap:8px}.hero-trust i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
 .globe-wrap{height:540px;width:100%;position:relative;min-width:0}
-#globeViz{width:100%;height:100%;cursor:grab}#globeViz:active{cursor:grabbing}
+#globeViz{width:100%;height:100%;cursor:grab;position:relative;z-index:1}#globeViz:active{cursor:grabbing}
+.globe-fallback{position:absolute;inset:7% 8%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.globe-fallback img{width:min(88%,500px);aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 35px rgba(63,190,245,.45),0 0 100px rgba(37,158,211,.25);border:1px solid rgba(123,218,255,.65)}
 .globe-wrap:after{content:"";position:absolute;inset:9% 5%;border-radius:50%;box-shadow:0 0 100px rgba(37,158,211,.15);pointer-events:none}
 .globe-hud{position:absolute;left:15px;top:22px;z-index:2;display:grid;gap:7px;pointer-events:none}
 .hud-chip{display:flex;align-items:center;gap:8px;width:max-content;padding:6px 10px;border:1px solid rgba(119,204,232,.25);border-radius:5px;background:rgba(5,19,33,.72);backdrop-filter:blur(8px);color:#bcefff;font-size:9px;letter-spacing:1.2px}
@@ -372,13 +374,22 @@ function sendRequest(event){
  const params=new URLSearchParams({name,email,area});
  window.location.href="custom-mapping.html?"+params.toString();
 }
+function showGlobeFallback(){
+ const container=document.getElementById("globeViz");
+ if(!container||container.querySelector(".globe-fallback"))return;
+ const fallback=document.createElement("div");
+ fallback.className="globe-fallback";
+ fallback.innerHTML='<img src="https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?auto=format&fit=crop&w=1000&q=85" alt="Planet Earth viewed from space">';
+ container.appendChild(fallback);
+}
 function initializeGlobe(){
  const container=document.getElementById("globeViz");
- if(!container||typeof Globe!=="function"){console.warn("Globe.gl did not load; the hero background remains available.");return;}
+ if(!container)return;
+ if(typeof Globe!=="function"){showGlobeFallback();return;}
  try{
   globeInstance=Globe()(container)
-   .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
-   .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
+   .globeImageUrl("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg")
+   .bumpImageUrl("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-topology.png")
    .backgroundColor("rgba(0,0,0,0)")
    .showAtmosphere(true).atmosphereColor("#4ab9ed").atmosphereAltitude(0.18)
    .width(Math.max(1,container.clientWidth)).height(Math.max(1,container.clientHeight));
@@ -392,11 +403,25 @@ function initializeGlobe(){
   }else{
    window.addEventListener("resize",()=>{if(globeInstance){globeInstance.width(container.clientWidth);globeInstance.height(container.clientHeight);}});
   }
- }catch(error){console.error("Globe initialization error:",error);}
+  setTimeout(()=>{if(!container.querySelector("canvas"))showGlobeFallback();},3500);
+ }catch(error){console.error("Globe initialization error:",error);showGlobeFallback();}
+}
+function loadGlobeLibrary(){
+ const sources=["https://cdn.jsdelivr.net/npm/globe.gl","https://unpkg.com/globe.gl"];
+ let index=0;
+ function tryNext(){
+  if(typeof Globe==="function"){initializeGlobe();return;}
+  if(index>=sources.length){showGlobeFallback();return;}
+  const script=document.createElement("script");script.src=sources[index++];script.async=true;
+  script.onload=()=>{if(typeof Globe==="function")initializeGlobe();else tryNext();};
+  script.onerror=tryNext;
+  document.head.appendChild(script);
+ }
+ tryNext();
 }
 document.getElementById("year").textContent=new Date().getFullYear();
 loadProducts();
-initializeGlobe();
+loadGlobeLibrary();
 </script>
 </body>
 </html>
