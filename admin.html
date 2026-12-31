@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,1544 +5,501 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard | Get Your Map</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root {
-  --bg:#080d16;
-  --panel:#111b2b;
-  --border:#26364d;
-  --text:#edf3fc;
-  --muted:#9aabc2;
-  --accent:#42b8a5;
-  --danger:#ff7777;
+:root{
+ --bg:#f4f7fb;--surface:#fff;--surface-soft:#f8fafc;--border:#e2e8f0;
+ --text:#172235;--muted:#64748b;--accent:#168b78;--accent-dark:#0f6e60;
+ --accent-soft:#e8f5f2;--danger:#c2414b;--danger-soft:#fff0f0;
+ --warning:#946516;--warning-soft:#fff7e6;--blue:#315f9b;--blue-soft:#edf4ff;
+ --shadow:0 8px 28px rgba(24,39,75,.06);--sidebar:258px
 }
-* {box-sizing:border-box}
-body {margin:0;padding:25px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-.container {max-width:1150px;margin:auto}
-header {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px;flex-wrap:wrap}
-h1 {margin:0;font-size:27px}
-h2 {font-size:20px;margin-top:0}
-h3 {font-size:16px;margin:0 0 10px}
-p {color:var(--muted);line-height:1.6}
-.panel {background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:22px}
-.login-panel {max-width:430px;margin:70px auto}
-label {display:block;margin:15px 0 7px;color:var(--muted);font-size:14px}
-input,select,textarea {width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:#0b1422;color:var(--text);font-size:14px}
-textarea {min-height:100px;resize:vertical}
-input[type=file] {padding:10px}
-.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
-button {border:0;padding:11px 17px;border-radius:8px;background:var(--accent);color:#061511;font-weight:bold;cursor:pointer;margin:8px 5px 0 0}
-button:disabled {opacity:.55;cursor:wait}
-.secondary {background:#26364d;color:var(--text)}
-.danger {background:#8c3038;color:white}
-.archive-btn {background:#8a672b;color:white}
-.status {margin-top:15px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.success {color:#65d6a9}
-.error {color:var(--danger)}
-.product {padding:17px 0;border-bottom:1px solid var(--border)}
-.product:last-child {border-bottom:0}
-.product strong {font-size:16px}
-.tag {display:inline-block;background:#26364d;padding:4px 9px;border-radius:20px;font-size:12px;margin-left:7px}
-.tag-published {background:#174d3e;color:#a5f0cf}
-.tag-draft {background:#34445b;color:#d4e0ef}
-.tag-archived {background:#624b27;color:#ffe0a0}
-.product-preview {max-width:150px;max-height:100px;object-fit:contain;border-radius:7px;margin-top:10px;display:block}
-.hidden {display:none!important}
-.form-actions {display:flex;gap:8px;flex-wrap:wrap}
-.hint {font-size:12px;color:var(--muted)}
-.notice {padding:12px 14px;border:1px solid #725b30;background:#302718;color:#f4d99c;border-radius:8px;font-size:13px;line-height:1.5;margin:15px 0}
-.section-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.stats-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
-.stat-card {background:#0b1422;border:1px solid var(--border);padding:17px;border-radius:10px}
-.stat-number {font-size:27px;font-weight:bold;color:var(--accent);margin-bottom:6px}
-.stat-label {font-size:13px;color:var(--muted)}
-.enquiry {border:1px solid var(--border);border-radius:12px;padding:18px;margin:15px 0;background:#0d1726}
-.enquiry-top {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.enquiry-title {font-size:17px;font-weight:bold}
-.enquiry-meta {font-size:12px;color:var(--muted);margin-top:6px}
-.enquiry-details {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:18px}
-.detail-box {background:#111e30;border-radius:8px;padding:12px;min-width:0}
-.detail-label {color:var(--muted);font-size:12px;margin-bottom:6px}
-.detail-value {font-size:14px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
-.enquiry-status {min-width:190px;width:auto;padding:9px;margin:0}
-.file-list {margin-top:8px}
-.file-item {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border)}
-.file-item:last-child {border-bottom:0}
-.file-name {font-size:13px;overflow-wrap:anywhere;flex:1}
-.file-link {color:#75d8e8;font-size:13px;text-decoration:underline;cursor:pointer}
-.filter-row {display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:18px}
-.small-button {padding:8px 12px;font-size:12px;margin:0}
-.empty-state {padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:10px}
-
-/* Enquiry status */
-.tag-new {background:#34445b;color:#d4e0ef}
-.tag-under-review {background:#344b70;color:#c6dcff}
-.tag-quotation-sent {background:#594a24;color:#ffe2a0}
-.tag-approved {background:#174d3e;color:#a5f0cf}
-.tag-in-progress {background:#254b66;color:#b9e5ff}
-.tag-completed {background:#17533c;color:#a5f0cf}
-.tag-rejected {background:#642f38;color:#ffc0c0}
-
-/* Quotation management */
-.quotation-box {grid-column:1 / -1;background:#142438;border:1px solid #31516b;border-radius:10px;padding:17px;margin-top:5px}
-.quotation-box h3 {color:#75d8e8}
-.quotation-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.quotation-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.quotation-status {display:inline-block;margin:8px 0;padding:5px 9px;background:#26364d;border-radius:20px;font-size:12px}
-.quotation-saved {background:#0b1422;border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:12px;line-height:1.6;overflow-wrap:anywhere}
-
-/* Customer response */
-.customer-response-box {background:#0b1422;border:1px solid var(--border);border-radius:8px;padding:13px;margin:12px 0;line-height:1.6}
-.customer-response-label {font-size:12px;color:var(--muted);margin-bottom:5px}
-.customer-response-value {display:inline-block;padding:5px 11px;border-radius:20px;font-size:13px;font-weight:bold}
-.response-awaiting {background:#594a24;color:#ffe2a0}
-.response-accepted {background:#174d3e;color:#a5f0cf}
-.response-rejected {background:#642f38;color:#ffc0c0}
-.customer-response-date {font-size:12px;color:var(--muted);margin-top:8px}
-
-/* Project progress */
-.progress-box {grid-column:1 / -1;background:#142438;border:1px solid #31516b;border-radius:10px;padding:17px;margin-top:15px}
-.progress-box h3 {color:#75d8e8}
-.progress-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.progress-field {min-width:0}
-.progress-field.full-width {grid-column:1 / -1}
-.progress-field label {margin-top:10px}
-.progress-form textarea {min-height:110px}
-.progress-checkbox {display:flex;align-items:center;gap:9px;margin:15px 0}
-.progress-checkbox input {width:auto;margin:0;accent-color:var(--accent)}
-.progress-history {margin-top:18px;border-top:1px solid var(--border);padding-top:15px}
-.progress-entry {background:#0b1422;border:1px solid var(--border);border-radius:9px;padding:13px;margin:10px 0}
-.progress-entry strong {color:#75d8e8}
-.progress-entry p {white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
-.progress-bar {height:9px;background:#26364d;border-radius:10px;overflow:hidden;margin:10px 0}
-.progress-bar-fill {height:100%;background:var(--accent);border-radius:10px;transition:width .3s ease}
-.progress-meta {font-size:12px;color:var(--muted);line-height:1.7}
-.progress-visibility {display:inline-block;margin-top:8px;padding:4px 9px;border-radius:20px;background:#26364d;font-size:11px}
-.progress-visibility.visible {background:#174d3e;color:#a5f0cf}
-.progress-visibility.private {background:#594a24;color:#ffe2a0}
-
-/* Orders */
-.orders-stats-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
-.order-card {border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0;background:#0d1726}
-.order-top {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.order-title {font-size:16px;font-weight:bold;overflow-wrap:anywhere}
-.order-meta {font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
-.order-status {display:inline-block;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:bold;text-transform:capitalize}
-.order-status-paid {background:#174d3e;color:#a5f0cf}
-.order-status-pending {background:#594a24;color:#ffe2a0}
-.order-status-failed {background:#642f38;color:#ffc0c0}
-.order-status-refunded {background:#344b70;color:#c6dcff}
-.order-details {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
-.order-id {font-family:monospace;font-size:12px;overflow-wrap:anywhere}
-
-@media(max-width:900px) {
-  .orders-stats-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:9px;padding:10px 15px;background:var(--accent);color:#fff;font-weight:650;cursor:pointer;transition:.18s}
+button:hover{background:var(--accent-dark)}
+button:disabled{opacity:.55;cursor:wait}
+.secondary{background:#eef2f7;color:#344256;border:1px solid var(--border)}
+.secondary:hover{background:#e2e8f0}
+.danger{background:var(--danger);color:#fff}
+.danger:hover{background:#a92e39}
+.archive-btn{background:#946516;color:#fff}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d6deea;border-radius:9px;background:#fff;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:#55a99b;box-shadow:0 0 0 3px rgba(22,139,120,.1)}
+textarea{min-height:105px;resize:vertical}
+input[type=file]{padding:9px;background:var(--surface-soft)}
+label{display:block;margin:14px 0 7px;color:#475569;font-size:13px;font-weight:650}
+h1,h2,h3,p{margin-top:0}
+p{color:var(--muted);line-height:1.6}
+.hidden{display:none!important}
+.status{margin-top:12px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.success{color:#087a54}.error{color:#bd3541}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#eef7f5,#f4f7fb 55%,#edf2fa)}
+.login-panel{width:min(440px,100%);background:#fff;border:1px solid var(--border);border-radius:18px;padding:32px;box-shadow:var(--shadow)}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:var(--accent-soft);color:var(--accent-dark);display:grid;place-items:center;font-weight:800;font-size:19px;margin-bottom:18px}
+.login-panel h1{font-size:23px;margin-bottom:7px}.login-panel p{font-size:14px}
+.login-panel button{margin-top:18px;width:100%}
+.app-shell{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:#fff;border-right:1px solid var(--border);padding:23px 16px;display:flex;flex-direction:column;z-index:20}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px 25px;border-bottom:1px solid var(--border)}
+.brand-icon{width:39px;height:39px;border-radius:12px;background:var(--accent-soft);color:var(--accent-dark);display:grid;place-items:center;font-weight:800}
+.brand strong{display:block;font-size:15px}.brand small{color:var(--muted);font-size:11px}
+.nav-label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#94a3b8;font-weight:750;padding:22px 11px 8px}
+.nav{display:grid;gap:4px}
+.nav button{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:11px 12px;background:transparent;color:#526176;font-size:13px;font-weight:600;border-radius:9px}
+.nav button:hover{background:#f3f7f9;color:var(--text)}
+.nav button.active{background:var(--accent-soft);color:var(--accent-dark)}
+.nav-icon{width:20px;text-align:center;font-size:15px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:15px}
+.admin-chip{display:flex;align-items:center;gap:10px;padding:10px 8px 13px}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e9eef7;color:#405574;font-weight:750}
+.admin-chip strong{font-size:12px;display:block}.admin-chip small{font-size:11px;color:var(--muted)}
+.sidebar .signout{width:100%;background:#fff;color:#9f3540;border:1px solid #f0d8db;text-align:left}
+.main{margin-left:var(--sidebar);min-height:100vh}
+.topbar{height:72px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+.topbar-title{font-size:14px;color:var(--muted)}.topbar-title strong{color:var(--text);font-size:14px}
+.topbar-right{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
+.online-dot{width:8px;height:8px;background:#22a06b;border-radius:50%;display:inline-block;margin-right:6px}
+.content{max-width:1450px;margin:0 auto;padding:30px 34px 60px}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:23px}
+.page-heading h1{font-size:25px;letter-spacing:-.5px;margin-bottom:6px}
+.page-heading p{font-size:13px;margin:0}
+.workspace{display:none}.workspace.active{display:block}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:23px;margin-bottom:20px;box-shadow:0 2px 8px rgba(24,39,75,.025)}
+.panel h2{font-size:17px;margin-bottom:6px}.panel>p{font-size:13px;margin-bottom:18px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.section-heading p{font-size:13px;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hint{font-size:12px;color:var(--muted)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.orders-stats-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0}
+.stat-card{background:#fff;border:1px solid var(--border);padding:17px;border-radius:12px;min-width:0}
+.stat-number{font-size:27px;font-weight:750;color:var(--accent-dark);margin-bottom:5px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-sub{font-size:11px;color:#94a3b8;margin-top:5px}
+.filter-row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:18px 0}
+.empty-state{padding:28px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:11px;background:#fbfcfe;font-size:13px}
+.notice{padding:12px 14px;border:1px solid #f0dfb9;background:var(--warning-soft);color:#805c19;border-radius:9px;font-size:12px;line-height:1.55;margin:15px 0}
+.product{padding:17px 0;border-bottom:1px solid var(--border)}.product:last-child{border-bottom:0}
+.product strong{font-size:15px}.tag{display:inline-block;background:#edf1f6;color:#536176;padding:4px 9px;border-radius:20px;font-size:11px;margin-left:7px}
+.tag-published,.tag-approved,.tag-completed{background:#e4f5ed;color:#18734f}
+.tag-draft,.tag-new{background:#edf1f6;color:#536176}
+.tag-archived,.tag-quotation-sent{background:#fff4dc;color:#8b6419}
+.product-preview{max-width:150px;max-height:100px;object-fit:contain;border-radius:7px;margin-top:10px;display:block;background:#f1f5f9}
+.enquiry,.order-card{border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0;background:#fff}
+.enquiry-top,.order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.enquiry-title,.order-title{font-size:15px;font-weight:750;overflow-wrap:anywhere}
+.enquiry-meta,.order-meta{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.enquiry-status{min-width:175px;width:auto;padding:9px;margin:0}
+.enquiry-details,.order-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:16px}
+.detail-box{background:#f7f9fc;border:1px solid #edf1f6;border-radius:9px;padding:12px;min-width:0}
+.detail-label{color:var(--muted);font-size:11px;margin-bottom:6px;font-weight:650}
+.detail-value{font-size:13px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.file-list{margin-top:8px}.file-item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border)}
+.file-item:last-child{border-bottom:0}.file-name{font-size:12px;overflow-wrap:anywhere;flex:1}
+.file-link{color:#147d9a;font-size:12px;text-decoration:underline;cursor:pointer}
+.small-button{padding:7px 10px;font-size:11px;margin:0}
+.quotation-box,.progress-box{grid-column:1/-1;background:#f8fbfd;border:1px solid #dce8ef;border-radius:11px;padding:16px;margin-top:12px}
+.quotation-box h3,.progress-box h3{color:#236b77;font-size:14px}
+.quotation-grid,.progress-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.quotation-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quotation-status{display:inline-block;margin:8px 0;padding:5px 9px;background:#edf1f6;border-radius:20px;font-size:11px}
+.quotation-saved,.customer-response-box{background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px;margin-top:12px;line-height:1.6;overflow-wrap:anywhere;font-size:12px}
+.customer-response-label{font-size:11px;color:var(--muted);margin-bottom:5px}
+.customer-response-value{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.response-awaiting{background:#fff4dc;color:#8b6419}.response-accepted{background:#e4f5ed;color:#18734f}.response-rejected{background:#fff0f0;color:#b23c47}
+.customer-response-date{font-size:11px;color:var(--muted);margin-top:7px}
+.progress-field{min-width:0}.progress-field.full-width{grid-column:1/-1}
+.progress-form textarea{min-height:95px}.progress-checkbox{display:flex;align-items:center;gap:9px;margin:15px 0;font-size:12px;color:#475569}
+.progress-checkbox input{width:auto;margin:0;accent-color:var(--accent)}
+.progress-history{margin-top:18px;border-top:1px solid var(--border);padding-top:15px}
+.progress-entry{background:#fff;border:1px solid var(--border);border-radius:9px;padding:13px;margin:10px 0}
+.progress-entry strong{color:#236b77}.progress-entry p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;font-size:12px}
+.progress-bar{height:8px;background:#e7edf3;border-radius:10px;overflow:hidden;margin:9px 0}
+.progress-bar-fill{height:100%;background:var(--accent);border-radius:10px;transition:width .3s ease}
+.progress-meta{font-size:11px;color:var(--muted);line-height:1.7}
+.progress-visibility{display:inline-block;margin-top:8px;padding:4px 9px;border-radius:20px;background:#edf1f6;font-size:10px}
+.progress-visibility.visible{background:#e4f5ed;color:#18734f}.progress-visibility.private{background:#fff4dc;color:#8b6419}
+.order-status{display:inline-block;padding:6px 11px;border-radius:20px;font-size:11px;font-weight:700;text-transform:capitalize}
+.order-status-paid{background:#e4f5ed;color:#18734f}.order-status-pending{background:#fff4dc;color:#8b6419}
+.order-status-failed{background:#fff0f0;color:#b23c47}.order-status-refunded{background:#edf4ff;color:#315f9b}
+.order-id{font-family:monospace;font-size:11px}
+.mobile-menu{display:none}
+@media(max-width:1050px){:root{--sidebar:225px}.content{padding:25px 23px}.topbar{padding:0 23px}.orders-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .sidebar{width:260px;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow)}
+ body.menu-open .sidebar{transform:translateX(0)}
+ .main{margin-left:0}.mobile-menu{display:inline-flex}
+ .topbar{height:62px;padding:0 16px}.content{padding:22px 15px 45px}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .orders-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .enquiry-details,.order-details{grid-template-columns:1fr}
 }
-@media(max-width:750px) {
-  .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .enquiry-details {grid-template-columns:1fr}
-  .orders-stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .order-details {grid-template-columns:1fr}
-}
-@media(max-width:650px) {
-  body {padding:15px}
-  .grid,.quotation-grid,.progress-form {grid-template-columns:1fr}
-  .progress-field.full-width {grid-column:auto}
-  .panel {padding:17px}
-  .filter-row {grid-template-columns:1fr}
-}
+@media(max-width:560px){.grid,.quotation-grid,.progress-form,.filter-row{grid-template-columns:1fr}.progress-field.full-width{grid-column:auto}.panel{padding:16px}.page-heading h1{font-size:22px}.topbar-right .admin-email{display:none}.login-panel{padding:24px}}
 </style>
 </head>
-
 <body>
-<div class="container">
-
-<header>
-  <h1>Get Your Map — Admin</h1>
-  <button id="logoutBtn" class="secondary hidden" type="button">Sign Out</button>
-</header>
-
-<section id="loginPanel" class="panel login-panel">
-  <h2>Administrator Login</h2>
-  <p>Sign in using your administrator account.</p>
+<section id="loginPanel" class="login-wrap">
+ <div class="login-panel">
+  <div class="brand-mark">GY</div>
+  <h1>Administrator Login</h1>
+  <p>Sign in using your authorised Get Your Map administrator account.</p>
   <form id="loginForm">
-    <label>Email</label>
-    <input id="loginEmail" type="email" required autocomplete="username">
-    <label>Password</label>
-    <input id="loginPassword" type="password" required autocomplete="current-password">
-    <button id="loginBtn" type="submit">Login</button>
+   <label for="loginEmail">Email</label><input id="loginEmail" type="email" required autocomplete="username">
+   <label for="loginPassword">Password</label><input id="loginPassword" type="password" required autocomplete="current-password">
+   <button id="loginBtn" type="submit">Sign in to dashboard</button>
   </form>
   <div id="loginMessage" class="status" aria-live="polite"></div>
+ </div>
 </section>
 
-<main id="dashboard" class="hidden">
-
-<!-- CUSTOM MAP ENQUIRIES -->
-<section class="panel" id="enquiriesSection">
-  <div class="section-heading">
-    <div>
-      <h2>Custom Map Enquiries</h2>
-      <p>Manage customer requests for customised scientific maps and GIS services.</p>
+<div id="appShell" class="app-shell hidden">
+ <aside class="sidebar">
+  <div class="brand"><div class="brand-icon">GY</div><div><strong>Get Your Map</strong><small>ADMIN WORKSPACE</small></div></div>
+  <div class="nav-label">Workspace</div>
+  <nav class="nav" aria-label="Admin navigation">
+   <button type="button" class="active" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
+   <button type="button" data-view="upload"><span class="nav-icon">＋</span>Upload Product</button>
+   <button type="button" data-view="products"><span class="nav-icon">▤</span>Your Products</button>
+   <button type="button" data-view="orders"><span class="nav-icon">▣</span>Customer Orders</button>
+   <button type="button" data-view="enquiries"><span class="nav-icon">✉</span>Custom Map Enquiries</button>
+   <button type="button" data-view="quotations"><span class="nav-icon">₹</span>Quotations</button>
+   <button type="button" data-view="progress"><span class="nav-icon">◷</span>Project Progress</button>
+  </nav>
+  <div class="sidebar-bottom">
+   <div class="admin-chip"><div class="avatar">A</div><div><strong>Administrator</strong><small>Secure workspace</small></div></div>
+   <button id="logoutBtn" class="signout" type="button">↪ &nbsp; Sign Out</button>
+  </div>
+ </aside>
+ <main class="main">
+  <header class="topbar">
+   <div style="display:flex;align-items:center;gap:12px"><button class="secondary mobile-menu" id="mobileMenuBtn" type="button" aria-label="Open navigation">☰</button><div class="topbar-title">Admin / <strong id="topbarSection">Overview</strong></div></div>
+   <div class="topbar-right"><span><i class="online-dot"></i>Secure session</span><span class="admin-email">nisarg563dave@gmail.com</span></div>
+  </header>
+  <div class="content">
+   <section id="overviewView" class="workspace active">
+    <div class="page-heading"><div><h1>Dashboard Overview</h1><p>A quick view of your marketplace, customer requests and project activity.</p></div><button id="overviewRefreshBtn" class="secondary" type="button">↻ Refresh Dashboard</button></div>
+    <div class="stats-grid">
+     <div class="stat-card"><div class="stat-number" id="overviewProducts">—</div><div class="stat-label">Total Products</div><div class="stat-sub">All catalogue records</div></div>
+     <div class="stat-card"><div class="stat-number" id="overviewPublished">—</div><div class="stat-label">Published Products</div><div class="stat-sub">Visible in marketplace</div></div>
+     <div class="stat-card"><div class="stat-number" id="overviewOrders">—</div><div class="stat-label">Customer Orders</div><div class="stat-sub">All recorded orders</div></div>
+     <div class="stat-card"><div class="stat-number" id="overviewPending">—</div><div class="stat-label">Pending Orders</div><div class="stat-sub">Awaiting payment confirmation</div></div>
+     <div class="stat-card"><div class="stat-number" id="overviewEnquiries">—</div><div class="stat-label">Custom Enquiries</div><div class="stat-sub">Total submitted requests</div></div>
+     <div class="stat-card"><div class="stat-number" id="overviewNewEnquiries">—</div><div class="stat-label">New Enquiries</div><div class="stat-sub">Need initial review</div></div>
+     <div class="stat-card"><div class="stat-number" id="overviewPaid">—</div><div class="stat-label">Paid Orders</div><div class="stat-sub">Payment marked as paid</div></div>
+     <div class="stat-card"><div class="stat-number" id="overviewCompleted">—</div><div class="stat-label">Completed Projects</div><div class="stat-sub">Custom mapping requests</div></div>
     </div>
-    <button id="refreshEnquiriesBtn" class="secondary" type="button">Refresh Enquiries</button>
-  </div>
+    <div class="panel"><h2>Quick actions</h2><p>Jump directly to the tasks you use most.</p><div class="form-actions"><button type="button" data-jump="upload">＋ Upload a map</button><button type="button" class="secondary" data-jump="orders">View customer orders</button><button type="button" class="secondary" data-jump="enquiries">Review enquiries</button><button type="button" class="secondary" data-jump="quotations">Manage quotations</button></div></div>
+    <div class="notice">Payment verification, refunds and payment status changes remain unavailable in this monitoring dashboard. Razorpay integration will be handled in the later payment-integration stage.</div>
+   </section>
 
-  <div class="stats-grid">
-    <div class="stat-card"><div class="stat-number" id="totalEnquiries">0</div><div class="stat-label">Total Enquiries</div></div>
-    <div class="stat-card"><div class="stat-number" id="newEnquiries">0</div><div class="stat-label">New</div></div>
-    <div class="stat-card"><div class="stat-number" id="activeEnquiries">0</div><div class="stat-label">In Progress</div></div>
-    <div class="stat-card"><div class="stat-number" id="completedEnquiries">0</div><div class="stat-label">Completed</div></div>
-  </div>
-
-  <div class="filter-row">
-    <input id="enquirySearch" type="search" placeholder="Search customer, email, study area or service...">
-    <select id="enquiryStatusFilter">
-      <option value="all">All Statuses</option>
-      <option value="new">New</option>
-      <option value="under_review">Under Review</option>
-      <option value="quotation_sent">Quotation Sent</option>
-      <option value="approved">Approved</option>
-      <option value="in_progress">In Progress</option>
-      <option value="completed">Completed</option>
-      <option value="rejected">Rejected</option>
-    </select>
-  </div>
-  <div id="enquiriesMessage" class="status" aria-live="polite"></div>
-  <div id="enquiriesList">Loading enquiries...</div>
-</section>
-
-<!-- CUSTOMER ORDERS -->
-<section class="panel" id="ordersSection">
-  <div class="section-heading">
-    <div>
-      <h2>Customer Orders</h2>
-      <p>View customer purchases, product details and payment references.</p>
-    </div>
-    <button id="refreshOrdersBtn" class="secondary" type="button">Refresh Orders</button>
-  </div>
-
-  <div class="orders-stats-grid">
-    <div class="stat-card"><div class="stat-number" id="totalOrders">0</div><div class="stat-label">Total Orders</div></div>
-    <div class="stat-card"><div class="stat-number" id="pendingOrders">0</div><div class="stat-label">Pending</div></div>
-    <div class="stat-card"><div class="stat-number" id="paidOrders">0</div><div class="stat-label">Paid</div></div>
-    <div class="stat-card"><div class="stat-number" id="failedOrders">0</div><div class="stat-label">Failed</div></div>
-    <div class="stat-card"><div class="stat-number" id="refundedOrders">0</div><div class="stat-label">Refunded</div></div>
-  </div>
-
-  <div class="filter-row">
-    <input id="orderSearch" type="search" placeholder="Search customer, email, product, order ID or payment ID...">
-    <select id="orderStatusFilter">
-      <option value="all">All Order Statuses</option>
-      <option value="pending">Pending</option>
-      <option value="paid">Paid</option>
-      <option value="failed">Failed</option>
-      <option value="refunded">Refunded</option>
-    </select>
-  </div>
-
-  <div id="ordersMessage" class="status" aria-live="polite"></div>
-  <div id="ordersList" style="margin-top:18px">Loading orders...</div>
-
-  <div class="notice">
-    This section is currently for order monitoring only. Payment verification,
-    refunds and payment status changes are not available here.
-  </div>
-</section>
-
-<!-- PRODUCT FORM -->
-<section class="panel">
-  <h2 id="formHeading">Upload a New Map</h2>
-  <p>Add map information, pricing and downloadable files.</p>
-
-  <form id="productForm">
-    <div class="grid">
-      <div><label>Map Title *</label><input id="title" required maxlength="200"></div>
-      <div>
-        <label>Category *</label>
-        <select id="category" required>
-          <option value="">Select category</option>
-          <option>Geological</option><option>Geomorphological</option>
-          <option>Topographical</option><option>Contour</option><option>LULC</option>
-          <option>Seismotectonic</option><option>Tectonic</option><option>Lineament</option><option>Other</option>
-        </select>
+   <section id="uploadView" class="workspace">
+    <div class="page-heading"><div><h1 id="formHeading">Upload a New Map</h1><p>Add scientific map information, pricing and downloadable files.</p></div></div>
+    <section class="panel">
+     <form id="productForm">
+      <div class="grid">
+       <div><label for="title">Map Title *</label><input id="title" required maxlength="200"></div>
+       <div><label for="category">Category *</label><select id="category" required><option value="">Select category</option><option>Geological</option><option>Geomorphological</option><option>Topographical</option><option>Contour</option><option>LULC</option><option>Seismotectonic</option><option>Tectonic</option><option>Lineament</option><option>Other</option></select></div>
+       <div><label for="area">Area / Region *</label><input id="area" required></div>
+       <div><label for="state">State</label><input id="state"></div>
+       <div><label for="district">District</label><input id="district"></div>
+       <div><label for="mapScale">Map Scale</label><input id="mapScale" placeholder="Example: 1:50,000"></div>
+       <div><label for="resolution">Resolution</label><input id="resolution"></div>
+       <div><label for="coordinateSystem">Coordinate System</label><input id="coordinateSystem"></div>
+       <div><label for="pdfPrice">PDF Price (₹)</label><input id="pdfPrice" type="number" min="0" step="0.01"></div>
+       <div><label for="gisPrice">GIS Dataset Price (₹)</label><input id="gisPrice" type="number" min="0" step="0.01"></div>
+       <div><label for="bundlePrice">Combined Package Price (₹)</label><input id="bundlePrice" type="number" min="0" step="0.01"></div>
+       <div><label for="productStatus">Product Status</label><select id="productStatus"><option value="draft">Save as Draft</option><option value="published">Publish Product</option><option value="archived">Archived (Not for Sale)</option></select></div>
       </div>
-      <div><label>Area / Region *</label><input id="area" required></div>
-      <div><label>State</label><input id="state"></div>
-      <div><label>District</label><input id="district"></div>
-      <div><label>Map Scale</label><input id="mapScale" placeholder="Example: 1:50,000"></div>
-      <div><label>Resolution</label><input id="resolution"></div>
-      <div><label>Coordinate System</label><input id="coordinateSystem"></div>
-      <div><label>PDF Price (₹)</label><input id="pdfPrice" type="number" min="0" step="0.01"></div>
-      <div><label>GIS Dataset Price (₹)</label><input id="gisPrice" type="number" min="0" step="0.01"></div>
-      <div><label>Combined Package Price (₹)</label><input id="bundlePrice" type="number" min="0" step="0.01"></div>
-      <div>
-        <label>Product Status</label>
-        <select id="productStatus">
-          <option value="draft">Save as Draft</option>
-          <option value="published">Publish Product</option>
-          <option value="archived">Archived (Not for Sale)</option>
-        </select>
-      </div>
-    </div>
+      <label for="description">Description</label><textarea id="description"></textarea>
+      <label for="previewFile">Preview Image</label><input id="previewFile" type="file" accept="image/jpeg,image/png,image/webp"><div id="previewCurrent" class="hint"></div>
+      <label for="pdfFile">PDF Map File</label><input id="pdfFile" type="file" accept=".pdf,application/pdf"><div id="pdfCurrent" class="hint"></div>
+      <label for="gisFile">GIS Dataset File</label><input id="gisFile" type="file" accept=".zip,.gpkg,.tif,.tiff,application/zip,application/geopackage+sqlite3,image/tiff"><div id="gisCurrent" class="hint"></div>
+      <p class="hint">When editing, leave a file field empty to keep its existing file. Shapefiles should be uploaded as ZIP archives.</p>
+      <div class="form-actions"><button id="saveBtn" type="submit">Save Product</button><button id="cancelEditBtn" type="button" class="secondary hidden">Cancel Editing</button></div>
+      <div id="uploadMessage" class="status" aria-live="polite"></div>
+     </form>
+    </section>
+   </section>
 
-    <label>Description</label>
-    <textarea id="description"></textarea>
-    <label>Preview Image</label>
-    <input id="previewFile" type="file" accept="image/jpeg,image/png,image/webp">
-    <div id="previewCurrent" class="hint"></div>
-    <label>PDF Map File</label>
-    <input id="pdfFile" type="file" accept=".pdf,application/pdf">
-    <div id="pdfCurrent" class="hint"></div>
-    <label>GIS Dataset File</label>
-    <input id="gisFile" type="file" accept=".zip,.gpkg,.tif,.tiff,application/zip,application/geopackage+sqlite3,image/tiff">
-    <div id="gisCurrent" class="hint"></div>
-    <p class="hint">When editing, leave a file field empty to keep its existing file. Shapefiles should be uploaded as ZIP archives.</p>
-    <div class="form-actions">
-      <button id="saveBtn" type="submit">Save Product</button>
-      <button id="cancelEditBtn" type="button" class="secondary hidden">Cancel Editing</button>
-    </div>
-    <div id="uploadMessage" class="status" aria-live="polite"></div>
-  </form>
-</section>
+   <section id="productsView" class="workspace">
+    <div class="page-heading"><div><h1>Your Products</h1><p>Manage published maps, drafts and archived products.</p></div><button id="refreshBtn" class="secondary" type="button">↻ Refresh Products</button></div>
+    <section class="panel"><div class="notice">Products with purchase history cannot be permanently deleted. They will be archived instead, preserving customer purchase records.</div><div id="productsList">Loading products...</div></section>
+   </section>
 
-<!-- PRODUCT LIST -->
-<section class="panel">
-  <h2>Your Products</h2>
-  <p>Manage your maps, update information or remove products.</p>
-  <div class="notice">Products with purchase history cannot be permanently deleted. They will be archived instead, preserving customer purchase records.</div>
-  <button id="refreshBtn" class="secondary" type="button">Refresh Products</button>
-  <div id="productsList" style="margin-top:18px">Loading products...</div>
-</section>
+   <section id="ordersView" class="workspace">
+    <div class="page-heading"><div><h1>Customer Orders</h1><p>View customer purchases, product details and payment references.</p><button id="refreshOrdersBtn" class="secondary" type="button">↻ Refresh Orders</button></div></div>
+    <section class="panel">
+     <div class="orders-stats-grid">
+      <div class="stat-card"><div class="stat-number" id="totalOrders">0</div><div class="stat-label">Total Orders</div></div>
+      <div class="stat-card"><div class="stat-number" id="pendingOrders">0</div><div class="stat-label">Pending</div></div>
+      <div class="stat-card"><div class="stat-number" id="paidOrders">0</div><div class="stat-label">Paid</div></div>
+      <div class="stat-card"><div class="stat-number" id="failedOrders">0</div><div class="stat-label">Failed</div></div>
+      <div class="stat-card"><div class="stat-number" id="refundedOrders">0</div><div class="stat-label">Refunded</div></div>
+     </div>
+     <div class="filter-row"><input id="orderSearch" type="search" placeholder="Search customer, email, product, order ID or payment ID..."><select id="orderStatusFilter"><option value="all">All Order Statuses</option><option value="pending">Pending</option><option value="paid">Paid</option><option value="failed">Failed</option><option value="refunded">Refunded</option></select></div>
+     <div id="ordersMessage" class="status" aria-live="polite"></div><div id="ordersList" style="margin-top:18px">Loading orders...</div>
+     <div class="notice">Order monitoring only: payment verification, refunds and payment status changes are not available here.</div>
+    </section>
+   </section>
 
-</main>
+   <section id="enquiriesView" class="workspace">
+    <div class="page-heading"><div><h1>Custom Map Enquiries</h1><p>Review customer requests for customised scientific maps and GIS services.</p></div><button id="refreshEnquiriesBtn" class="secondary" type="button">↻ Refresh Enquiries</button></div>
+    <section class="panel">
+     <div class="stats-grid">
+      <div class="stat-card"><div class="stat-number" id="totalEnquiries">0</div><div class="stat-label">Total Enquiries</div></div>
+      <div class="stat-card"><div class="stat-number" id="newEnquiries">0</div><div class="stat-label">New</div></div>
+      <div class="stat-card"><div class="stat-number" id="activeEnquiries">0</div><div class="stat-label">In Progress</div></div>
+      <div class="stat-card"><div class="stat-number" id="completedEnquiries">0</div><div class="stat-label">Completed</div></div>
+     </div>
+     <div class="filter-row"><input id="enquirySearch" type="search" placeholder="Search customer, email, study area or service..."><select id="enquiryStatusFilter"><option value="all">All Statuses</option><option value="new">New</option><option value="under_review">Under Review</option><option value="quotation_sent">Quotation Sent</option><option value="approved">Approved</option><option value="in_progress">In Progress</option><option value="completed">Completed</option><option value="rejected">Rejected</option></select></div>
+     <div id="enquiriesMessage" class="status" aria-live="polite"></div><div id="enquiriesList">Loading enquiries...</div>
+    </section>
+   </section>
+
+   <section id="quotationsView" class="workspace">
+    <div class="page-heading"><div><h1>Quotation Management</h1><p>Prepare, save and send quotations; review customer decisions.</p></div><button class="secondary" type="button" data-jump="enquiries">View all enquiries</button></div>
+    <section class="panel"><div id="quotationsList"><p>Loading quotations...</p></div></section>
+   </section>
+
+   <section id="progressView" class="workspace">
+    <div class="page-heading"><div><h1>Project Progress</h1><p>Update accepted projects and control which progress notes customers can see.</p></div><button class="secondary" type="button" data-jump="enquiries">View all enquiries</button></div>
+    <section class="panel"><div id="progressList"><p>Loading project progress...</p></div></section>
+   </section>
+  </div>
+ </main>
 </div>
 
 <script>
-/* CONFIGURATION */
-const SUPABASE_URL = "https://oginkopyvcuptgozdyug.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IfhOcbQAh90OENNldtrZ-A_1dggeI_W";
-const ADMIN_EMAIL = "nisarg563dave@gmail.com";
+const SUPABASE_URL="https://oginkopyvcuptgozdyug.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IfhOcbQAh90OENNldtrZ-A_1dggeI_W";
+const ADMIN_EMAIL="nisarg563dave@gmail.com";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let editingProduct=null,allEnquiries=[],allOrders=[],allProducts=[],currentView="overview";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const $ = id => document.getElementById(id);
+function message(id,text,type=""){if($(id)){ $(id).textContent=text;$(id).className="status "+type;}}
+function showDashboard(loggedIn){$("loginPanel").classList.toggle("hidden",loggedIn);$("appShell").classList.toggle("hidden",!loggedIn);}
+function priceValue(id){const v=$(id).value.trim();return v===""?null:Number(v);}
+function makePath(file){const ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");return crypto.randomUUID()+"."+ext;}
+async function uploadFile(bucket,file){if(!file)return null;const path=makePath(file);const {error}=await db.storage.from(bucket).upload(path,file,{cacheControl:"3600",upsert:false});if(error)throw error;return path;}
+async function removeFile(bucket,path){if(!path)return;const {error}=await db.storage.from(bucket).remove([path]);if(error)throw error;}
+function previewPathFromUrl(url){if(!url)return null;const marker="/storage/v1/object/public/map-previews/";const p=url.indexOf(marker);return p===-1?null:decodeURIComponent(url.substring(p+marker.length));}
+function formatDate(value){if(!value)return "Not provided";const d=new Date(value);if(Number.isNaN(d.getTime()))return value;return d.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+function addDetail(parent,label,value){const box=document.createElement("div");box.className="detail-box";const h=document.createElement("div");h.className="detail-label";h.textContent=label;const c=document.createElement("div");c.className="detail-value";c.textContent=Array.isArray(value)?(value.length?value.join(", "):"Not provided"):(value!==null&&value!==undefined&&String(value).trim()!==""?String(value):"Not provided");box.append(h,c);parent.appendChild(box);return box;}
 
-let editingProduct = null;
-let allEnquiries = [];
-let allOrders = [];
-
-/* GENERAL HELPERS */
-function message(id,text,type="") {
-  $(id).textContent = text;
-  $(id).className = "status " + type;
+function navigate(view){
+ currentView=view;
+ document.querySelectorAll(".workspace").forEach(el=>el.classList.remove("active"));
+ const target=$(view+"View");if(target)target.classList.add("active");
+ document.querySelectorAll(".nav button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ const labels={overview:"Overview",upload:"Upload Product",products:"Your Products",orders:"Customer Orders",enquiries:"Custom Map Enquiries",quotations:"Quotations",progress:"Project Progress"};
+ $("topbarSection").textContent=labels[view]||"Overview";
+ document.body.classList.remove("menu-open");
+ if(view==="quotations")renderEnquiryWorkspace("quotations");
+ if(view==="progress")renderEnquiryWorkspace("progress");
 }
+document.querySelectorAll(".nav button[data-view]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
+document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.jump)));
+$("mobileMenuBtn").addEventListener("click",()=>document.body.classList.toggle("menu-open"));
 
-function showDashboard(loggedIn) {
-  $("loginPanel").classList.toggle("hidden",loggedIn);
-  $("dashboard").classList.toggle("hidden",!loggedIn);
-  $("logoutBtn").classList.toggle("hidden",!loggedIn);
+async function verifyAdmin(session){
+ const email=session?.user?.email?.toLowerCase(),role=session?.user?.app_metadata?.role;
+ if(!email||email!==ADMIN_EMAIL.toLowerCase()||role!=="admin"){
+  await db.auth.signOut();showDashboard(false);message("loginMessage","Access denied. An authorised administrator account with the admin role is required.","error");return false;
+ }return true;
 }
-
-function priceValue(id) {
-  const value = $(id).value.trim();
-  return value === "" ? null : Number(value);
-}
-
-function makePath(file) {
-  const extension = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");
-  return crypto.randomUUID() + "." + extension;
-}
-
-async function uploadFile(bucket,file) {
-  if (!file) return null;
-  const path = makePath(file);
-  const {error} = await db.storage.from(bucket).upload(path,file,{cacheControl:"3600",upsert:false});
-  if (error) throw error;
-  return path;
-}
-
-async function removeFile(bucket,path) {
-  if (!path) return;
-  const {error} = await db.storage.from(bucket).remove([path]);
-  if (error) throw error;
-}
-
-function previewPathFromUrl(url) {
-  if (!url) return null;
-  const marker = "/storage/v1/object/public/map-previews/";
-  const position = url.indexOf(marker);
-  if (position === -1) return null;
-  return decodeURIComponent(url.substring(position + marker.length));
-}
-
-function formatDate(value) {
-  if (!value) return "Not provided";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("en-IN",{
-    day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"
-  });
-}
-
-function addDetail(parent,label,value) {
-  const box = document.createElement("div");
-  box.className = "detail-box";
-  const heading = document.createElement("div");
-  heading.className = "detail-label";
-  heading.textContent = label;
-  const content = document.createElement("div");
-  content.className = "detail-value";
-  content.textContent = Array.isArray(value)
-    ? (value.length ? value.join(", ") : "Not provided")
-    : (value !== null && value !== undefined && String(value).trim() !== "" ? String(value) : "Not provided");
-  box.append(heading,content);
-  parent.appendChild(box);
-  return box;
-}
-
-/* AUTHENTICATION */
-async function verifyAdmin(session) {
-  const email = session?.user?.email?.toLowerCase();
-  const role = session?.user?.app_metadata?.role;
-
-  if (!email || email !== ADMIN_EMAIL.toLowerCase() || role !== "admin") {
-    await db.auth.signOut();
-    showDashboard(false);
-    message("loginMessage","Access denied. An authorised administrator account with the admin role is required.","error");
-    return false;
-  }
-  return true;
-}
-
-$("loginForm").addEventListener("submit",async event => {
-  event.preventDefault();
-  $("loginBtn").disabled = true;
-  message("loginMessage","Signing in...");
-
-  try {
-    const {data,error} = await db.auth.signInWithPassword({
-      email:$("loginEmail").value.trim(),
-      password:$("loginPassword").value
-    });
-    if (error) throw error;
-
-    if (!await verifyAdmin(data.session)) return;
-
-    showDashboard(true);
-    message("loginMessage","");
-    await Promise.all([loadProducts(),loadEnquiries(),loadOrders()]);
-  } catch(error) {
-    message("loginMessage",error.message || "Login failed.","error");
-  } finally {
-    $("loginBtn").disabled = false;
-  }
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("loginBtn").disabled=true;message("loginMessage","Signing in...");
+ try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;
+  if(!await verifyAdmin(data.session))return;showDashboard(true);message("loginMessage","");await Promise.all([loadProducts(),loadEnquiries(),loadOrders()]);
+ }catch(err){message("loginMessage",err.message||"Login failed.","error");}finally{$("loginBtn").disabled=false;}
 });
-
-$("logoutBtn").addEventListener("click",async () => {
-  const {error} = await db.auth.signOut();
-  if (error) { alert(error.message); return; }
-
-  showDashboard(false);
-  clearForm();
-  allEnquiries = [];
-  allOrders = [];
-  $("enquiriesList").textContent = "";
-  $("productsList").textContent = "";
-  $("ordersList").textContent = "";
-  updateOrderStats();
+$("logoutBtn").addEventListener("click",async()=>{
+ const {error}=await db.auth.signOut();if(error){alert(error.message);return;}showDashboard(false);clearForm();allEnquiries=[];allOrders=[];allProducts=[];
+ ["enquiriesList","productsList","ordersList","quotationsList","progressList"].forEach(id=>$(id).replaceChildren());updateOrderStats();
 });
+db.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT")showDashboard(false);});
+async function checkSession(){const {data,error}=await db.auth.getSession();if(error){message("loginMessage",error.message,"error");return;}if(!data.session){showDashboard(false);return;}if(!await verifyAdmin(data.session))return;showDashboard(true);await Promise.all([loadProducts(),loadEnquiries(),loadOrders()]);}
 
-db.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_OUT") {
-    showDashboard(false);
+const QUOTATION_STATUSES=[{value:"not_prepared",label:"Not Prepared"},{value:"draft",label:"Draft"},{value:"ready_to_send",label:"Ready to Send"},{value:"sent",label:"Sent"},{value:"accepted",label:"Accepted"},{value:"rejected",label:"Rejected"}];
+function quotationStatusLabel(v){return QUOTATION_STATUSES.find(x=>x.value===v)?.label||"Not Prepared";}
+function addQuotationManager(parent,item){
+ const box=document.createElement("div");box.className="quotation-box";const heading=document.createElement("h3");heading.textContent="Quotation Management";
+ const currentStatus=document.createElement("div");currentStatus.className="quotation-status";currentStatus.textContent="Quotation: "+quotationStatusLabel(item.quotation_status);
+ const responseBox=document.createElement("div");responseBox.className="customer-response-box";const responseHeading=document.createElement("div");responseHeading.className="customer-response-label";responseHeading.textContent="Customer Response";
+ const responseValue=document.createElement("span");responseValue.className="customer-response-value";const response=item.customer_response||"awaiting_response";
+ if(response==="accepted"){responseValue.textContent="Accepted";responseValue.classList.add("response-accepted");}
+ else if(response==="rejected"){responseValue.textContent="Rejected";responseValue.classList.add("response-rejected");}
+ else{responseValue.textContent="Awaiting Response";responseValue.classList.add("response-awaiting");}
+ const responseDate=document.createElement("div");responseDate.className="customer-response-date";responseDate.textContent=response==="awaiting_response"?"The customer has not responded yet.":"Responded on: "+formatDate(item.customer_response_at);responseBox.append(responseHeading,responseValue,responseDate);
+ const grid=document.createElement("div");grid.className="quotation-grid";
+ function createField(labelText,type,value,placeholder){const w=document.createElement("div"),l=document.createElement("label"),i=document.createElement(type==="textarea"?"textarea":"input");l.textContent=labelText;if(type!=="textarea")i.type=type;i.value=value??"";if(placeholder)i.placeholder=placeholder;w.append(l,i);grid.appendChild(w);return i;}
+ const amount=createField("Quotation Amount (₹) *","number",item.quotation_amount,"Enter project amount");amount.min="0";amount.step="0.01";
+ const validUntil=createField("Quotation Valid Until","date",item.quotation_valid_until);
+ const details=createField("Cost Breakdown / Quotation Details","textarea",item.quotation_details,"Example: Geological mapping ₹5,000; GIS processing ₹3,000.");
+ const sw=document.createElement("div"),sl=document.createElement("label"),status=document.createElement("select");sl.textContent="Quotation Status";
+ QUOTATION_STATUSES.forEach(x=>{const o=document.createElement("option");o.value=x.value;o.textContent=x.label;status.appendChild(o);});status.value=item.quotation_status||"not_prepared";sw.append(sl,status);grid.appendChild(sw);
+ const actions=document.createElement("div");actions.className="quotation-actions";const save=document.createElement("button");save.type="button";save.textContent="Save Quotation";
+ const saved=document.createElement("div");saved.className="quotation-saved";
+ function renderSaved(){if(item.quotation_amount===null||item.quotation_amount===undefined){saved.classList.add("hidden");saved.textContent="";return;}saved.classList.remove("hidden");saved.textContent="Saved Quotation: ₹"+Number(item.quotation_amount).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+" | Valid Until: "+(item.quotation_valid_until||"Not specified")+" | Status: "+quotationStatusLabel(item.quotation_status)+" | Last saved: "+formatDate(item.quotation_created_at)+(item.quotation_sent_at?" | Marked sent: "+formatDate(item.quotation_sent_at):"");if(item.quotation_details)saved.textContent+="\nDetails: "+item.quotation_details;}
+ renderSaved();const msg=document.createElement("div");msg.className="status";msg.setAttribute("aria-live","polite");
+ save.addEventListener("click",async()=>{
+  const raw=amount.value.trim();if(raw===""||!Number.isFinite(Number(raw))||Number(raw)<0){msg.textContent="Please enter a valid quotation amount.";msg.className="status error";return;}
+  if(status.value==="not_prepared"){msg.textContent="Choose Draft, Ready to Send, Sent, Accepted or Rejected.";msg.className="status error";return;}
+  if(validUntil.value&&validUntil.value<new Date().toISOString().slice(0,10)){msg.textContent="The quotation validity date cannot be in the past.";msg.className="status error";return;}
+  save.disabled=true;msg.textContent="Saving quotation...";msg.className="status";
+  const now=new Date().toISOString(),payload={quotation_amount:Number(raw),quotation_currency:"INR",quotation_details:details.value.trim()||null,quotation_valid_until:validUntil.value||null,quotation_status:status.value,quotation_created_at:now,quotation_sent_at:status.value==="sent"?(item.quotation_sent_at||now):null};
+  try{const {data,error}=await db.from("custom_map_requests").update(payload).eq("id",item.id).select().single();if(error)throw error;Object.assign(item,data);currentStatus.textContent="Quotation: "+quotationStatusLabel(item.quotation_status);renderSaved();msg.textContent="Quotation saved successfully.";msg.className="status success";}catch(err){msg.textContent="Could not save quotation: "+err.message;msg.className="status error";}finally{save.disabled=false;}
+ });
+ actions.appendChild(save);const send=document.createElement("button");send.type="button";send.textContent="Send Quotation Email";send.className="secondary";
+ send.addEventListener("click",async()=>{
+  if(item.quotation_amount===null||item.quotation_amount===undefined||!Number.isFinite(Number(item.quotation_amount))){msg.textContent="Please save a valid quotation amount first.";msg.className="status error";return;}
+  if(!item.email){msg.textContent="Customer email address is missing.";msg.className="status error";return;}
+  if(amount.value.trim()!==String(item.quotation_amount)||details.value.trim()!==(item.quotation_details||"")||validUntil.value!==(item.quotation_valid_until||"")){msg.textContent="Please save your latest quotation changes before sending.";msg.className="status error";return;}
+  if(!confirm("Send the saved quotation to:\n"+item.email+"\n\nAmount: ₹"+Number(item.quotation_amount).toLocaleString("en-IN")))return;
+  send.disabled=true;save.disabled=true;msg.textContent="Sending quotation email...";msg.className="status";
+  try{const {data,error}=await db.functions.invoke("send-enquiry-quotation",{body:{requestId:item.id}});if(error){let detail=error.message;if(error.context&&typeof error.context.json==="function"){try{const r=await error.context.json();detail=r.error||r.message||detail;}catch(_){}}throw new Error(detail);}
+   if(!data||!data.success)throw new Error(data?.error||"The email service did not confirm delivery.");
+   const sentAt=new Date().toISOString();const {data:updated,error:updateError}=await db.from("custom_map_requests").update({quotation_status:"sent",quotation_sent_at:sentAt}).eq("id",item.id).select().single();
+   if(updateError){Object.assign(item,{quotation_status:"sent",quotation_sent_at:sentAt});msg.textContent="Email accepted by Resend, but quotation status could not be updated: "+updateError.message;msg.className="status error";}
+   else{Object.assign(item,updated);status.value="sent";currentStatus.textContent="Quotation: "+quotationStatusLabel(item.quotation_status);renderSaved();msg.textContent="Quotation email sent successfully! Resend ID: "+(data.emailId||"Not provided");msg.className="status success";}
+  }catch(err){msg.textContent="Email sending failed: "+err.message;msg.className="status error";}finally{send.disabled=false;save.disabled=false;}
+ });
+ actions.appendChild(send);box.append(heading,currentStatus,responseBox,grid,actions,saved,msg);parent.appendChild(box);
+}
+
+const PROJECT_STAGES=[{value:"project_accepted",label:"Project Accepted"},{value:"data_collection",label:"Data Collection"},{value:"gis_processing",label:"GIS Processing"},{value:"quality_check",label:"Quality Checking"},{value:"final_preparation",label:"Final Preparation"},{value:"completed",label:"Completed"},{value:"on_hold",label:"On Hold"}];
+function projectStageLabel(v){return PROJECT_STAGES.find(x=>x.value===v)?.label||v;}
+function addProjectProgressManager(parent,item){
+ const box=document.createElement("div");box.className="progress-box";const heading=document.createElement("h3");heading.textContent="Project Progress Manager";box.appendChild(heading);
+ const accepted=item.customer_response==="accepted"||item.quotation_status==="accepted";
+ if(!accepted){const p=document.createElement("p");p.textContent="Progress management is available after the customer accepts the quotation.";box.appendChild(p);parent.appendChild(box);return;}
+ const form=document.createElement("div");form.className="progress-form";
+ function field(labelText,type,opt={}){const w=document.createElement("div");w.className="progress-field"+(opt.fullWidth?" full-width":"");const l=document.createElement("label");l.textContent=labelText;let i;
+  if(type==="select"){i=document.createElement("select");PROJECT_STAGES.forEach(s=>{const o=document.createElement("option");o.value=s.value;o.textContent=s.label;i.appendChild(o);});}
+  else if(type==="textarea"){i=document.createElement("textarea");i.placeholder=opt.placeholder||"";i.maxLength=3000;}else{i=document.createElement("input");i.type=type;}
+  if(opt.value!==undefined)i.value=opt.value;if(opt.min!==undefined)i.min=opt.min;if(opt.max!==undefined)i.max=opt.max;if(opt.step!==undefined)i.step=opt.step;w.append(l,i);form.appendChild(w);return i;
+ }
+ const stage=field("Project Stage","select"),percentage=field("Progress Percentage (%)","number",{value:"0",min:"0",max:"100",step:"1"}),expected=field("Expected Completion Date","date"),notes=field("Progress Update / Notes","textarea",{fullWidth:true,placeholder:"Describe completed work, current activities, findings or next steps..."});
+ const visWrap=document.createElement("label");visWrap.className="progress-checkbox";const vis=document.createElement("input");vis.type="checkbox";vis.checked=true;const visText=document.createElement("span");visText.textContent="Make this update visible to the customer";visWrap.append(vis,visText);
+ const save=document.createElement("button");save.type="button";save.textContent="Save Progress Update";const msg=document.createElement("div");msg.className="status";msg.setAttribute("aria-live","polite");
+ const hh=document.createElement("h3");hh.textContent="Project Progress History";hh.style.marginTop="20px";const history=document.createElement("div");history.className="progress-history";history.textContent="Loading progress history...";
+ async function loadHistory(){history.textContent="Loading progress history...";const {data,error}=await db.from("custom_map_progress_updates").select("*").eq("request_id",item.id).order("created_at",{ascending:false});if(error){history.textContent="Could not load progress history: "+error.message;return;}history.replaceChildren();if(!data?.length){history.textContent="No progress updates have been added yet.";return;}
+  data.forEach(u=>{const entry=document.createElement("div");entry.className="progress-entry";const title=document.createElement("strong");title.textContent=projectStageLabel(u.stage);const pt=document.createElement("div");pt.textContent="Progress: "+u.progress_percent+"%";const bar=document.createElement("div");bar.className="progress-bar";const fill=document.createElement("div");fill.className="progress-bar-fill";fill.style.width=Math.max(0,Math.min(100,Number(u.progress_percent)))+"%";bar.appendChild(fill);const note=document.createElement("p");note.textContent=u.update_note||"No additional notes provided.";const meta=document.createElement("div");meta.className="progress-meta";const date=document.createElement("div");date.textContent="Updated: "+formatDate(u.created_at);const due=document.createElement("div");due.textContent="Expected completion: "+(u.expected_completion_date||"Not specified");const visibility=document.createElement("span");visibility.className="progress-visibility "+(u.is_customer_visible?"visible":"private");visibility.textContent=u.is_customer_visible?"Customer Visible":"Admin Only";meta.append(date,due,visibility);entry.append(title,pt,bar,note,meta);history.appendChild(entry);});
+ }
+ save.addEventListener("click",async()=>{const raw=percentage.value.trim(),n=Number(raw);if(raw===""||!Number.isInteger(n)||n<0||n>100){msg.textContent="Enter a whole-number progress percentage between 0 and 100.";msg.className="status error";return;}
+  if(stage.value==="completed"&&n!==100){msg.textContent="A completed project must have 100% progress.";msg.className="status error";return;}if(n===100&&stage.value!=="completed"){msg.textContent="Select Completed when project progress reaches 100%.";msg.className="status error";return;}
+  if(expected.value&&expected.value<new Date().toISOString().slice(0,10)){msg.textContent="Expected completion date cannot be in the past.";msg.className="status error";return;}
+  save.disabled=true;msg.textContent="Saving project progress...";msg.className="status";
+  try{const {error}=await db.from("custom_map_progress_updates").insert({request_id:item.id,stage:stage.value,progress_percent:n,update_note:notes.value.trim()||null,expected_completion_date:expected.value||null,is_customer_visible:vis.checked});if(error)throw error;msg.textContent="Progress update saved successfully.";msg.className="status success";notes.value="";await loadHistory();}
+  catch(err){msg.textContent="Could not save progress: "+err.message;msg.className="status error";}finally{save.disabled=false;}
+ });
+ box.append(form,visWrap,save,msg,hh,history);parent.appendChild(box);loadHistory();
+}
+
+const ENQUIRY_STATUSES=[{value:"new",label:"New"},{value:"under_review",label:"Under Review"},{value:"quotation_sent",label:"Quotation Sent"},{value:"approved",label:"Approved"},{value:"in_progress",label:"In Progress"},{value:"completed",label:"Completed"},{value:"rejected",label:"Rejected"}];
+function statusLabel(v){return ENQUIRY_STATUSES.find(x=>x.value===v)?.label||v||"New";}
+function statusClass(v){return "tag tag-"+String(v||"new").replaceAll("_","-");}
+async function loadEnquiries(){
+ const list=$("enquiriesList");list.textContent="Loading enquiries...";message("enquiriesMessage","");
+ const {data,error}=await db.from("custom_map_requests").select("*").order("created_at",{ascending:false});
+ if(error){list.textContent="Could not load enquiries: "+error.message;message("enquiriesMessage","Check your administrator access policies and Supabase permissions.","error");return;}
+ allEnquiries=data||[];updateEnquiryStats();updateOverview();renderEnquiryWorkspace("enquiries");
+}
+function updateEnquiryStats(){$("totalEnquiries").textContent=allEnquiries.length;$("newEnquiries").textContent=allEnquiries.filter(x=>!x.status||x.status==="new").length;$("activeEnquiries").textContent=allEnquiries.filter(x=>x.status==="in_progress").length;$("completedEnquiries").textContent=allEnquiries.filter(x=>x.status==="completed").length;}
+function renderEnquiryWorkspace(mode="enquiries"){
+ const list= mode==="quotations"?$("quotationsList"):mode==="progress"?$("progressList"):$("enquiriesList");if(!list)return;list.replaceChildren();
+ let records=allEnquiries;
+ if(mode==="quotations")records=records.filter(x=>x.quotation_status&&x.quotation_status!=="not_prepared"||x.quotation_amount!==null&&x.quotation_amount!==undefined);
+ if(mode==="progress")records=records.filter(x=>x.customer_response==="accepted"||x.quotation_status==="accepted");
+ if(!records.length){const e=document.createElement("div");e.className="empty-state";e.textContent=mode==="quotations"?"No quotations have been prepared yet. Open Custom Map Enquiries to prepare a quotation.":mode==="progress"?"No accepted projects are ready for progress updates yet.":"No custom map enquiries have been received yet.";list.appendChild(e);return;}
+ records.forEach(item=>{
+  const card=document.createElement("article");card.className="enquiry";
+  const top=document.createElement("div");top.className="enquiry-top";const group=document.createElement("div");const title=document.createElement("div");title.className="enquiry-title";title.textContent=item.customer_name||"Unnamed Customer";const email=document.createElement("div");email.className="enquiry-meta";email.textContent=item.email||"No email provided";const date=document.createElement("div");date.className="enquiry-meta";date.textContent="Submitted: "+formatDate(item.created_at);group.append(title,email,date);top.appendChild(group);
+  if(mode==="enquiries"){const sg=document.createElement("div"),sel=document.createElement("select");sel.className="enquiry-status";sel.setAttribute("aria-label","Update enquiry status");ENQUIRY_STATUSES.forEach(s=>{const o=document.createElement("option");o.value=s.value;o.textContent=s.label;sel.appendChild(o);});sel.value=item.status||"new";const sm=document.createElement("div");sm.className="hint";sm.style.marginTop="6px";
+   sel.addEventListener("change",async()=>{const next=sel.value,previous=item.status||"new";sel.disabled=true;sm.textContent="Updating...";const {error}=await db.from("custom_map_requests").update({status:next}).eq("id",item.id);sel.disabled=false;if(error){sel.value=previous;sm.textContent="Update failed: "+error.message;sm.className="hint error";return;}item.status=next;sm.textContent="Status updated successfully.";sm.className="hint success";updateEnquiryStats();});sg.append(sel,sm);top.appendChild(sg);
+   const details=document.createElement("div");details.className="enquiry-details";addDetail(details,"Organisation / Institution",item.organization);addDetail(details,"Study Area / Location",item.study_area);addDetail(details,"Requested Mapping Service",item.map_type);addDetail(details,"Required Output Formats",item.output_formats);addDetail(details,"Required Map Scale",item.map_scale);addDetail(details,"Required Resolution",item.resolution);addDetail(details,"Expected Delivery Date",item.deadline);addDetail(details,"Reference Data Available",item.reference_data);addDetail(details,"Project Requirements",item.requirements);
+   const filesBox=document.createElement("div");filesBox.className="detail-box";const fh=document.createElement("div");fh.className="detail-label";fh.textContent="Uploaded Study Area / Boundary Files";const fc=document.createElement("div");fc.className="file-list";const paths=Array.isArray(item.boundary_file_paths)?item.boundary_file_paths:[];
+   if(!paths.length){const n=document.createElement("div");n.className="detail-value";n.textContent="No boundary files uploaded.";fc.appendChild(n);}else paths.forEach(path=>{const row=document.createElement("div");row.className="file-item";const name=document.createElement("span");name.className="file-name";const safe=String(path);name.textContent=safe.split("/").pop();const btn=document.createElement("button");btn.type="button";btn.className="secondary small-button";btn.textContent="Generate Download Link";const area=document.createElement("div");area.style.width="100%";
+    btn.addEventListener("click",async()=>{btn.disabled=true;btn.textContent="Generating...";area.replaceChildren();const {data,error}=await db.storage.from("custom-map-uploads").createSignedUrl(safe,300);btn.disabled=false;btn.textContent="Generate Download Link";if(error){const t=document.createElement("span");t.className="hint error";t.textContent="Could not generate link: "+error.message;area.appendChild(t);return;}const a=document.createElement("a");a.className="file-link";a.href=data.signedUrl;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open / Download File (link expires in 5 minutes)";area.appendChild(a);});row.append(name,btn,area);fc.appendChild(row);});
+   filesBox.append(fh,fc);details.appendChild(filesBox);card.append(top,details);
+   addProjectProgressManager(details,item);addQuotationManager(details,item);
+  }else{
+   card.appendChild(top);const summary=document.createElement("div");summary.className="enquiry-details";addDetail(summary,"Study Area / Location",item.study_area);addDetail(summary,"Requested Mapping Service",item.map_type);addDetail(summary,"Enquiry Status",statusLabel(item.status));card.appendChild(summary);
+   if(mode==="quotations")addQuotationManager(card,item);else addProjectProgressManager(card,item);
   }
+  list.appendChild(card);
+ });
+}
+function renderEnquiries(){renderEnquiryWorkspace("enquiries");}
+$("refreshEnquiriesBtn").addEventListener("click",loadEnquiries);$("enquirySearch").addEventListener("input",renderEnquiries);$("enquiryStatusFilter").addEventListener("change",renderEnquiries);
+
+function orderStatusClass(s){return ["paid","pending","failed","refunded"].includes(s)?"order-status order-status-"+s:"order-status";}
+function formatOrderAmount(amount,currency){const n=Number(amount);if(!Number.isFinite(n))return"Amount unavailable";try{return new Intl.NumberFormat("en-IN",{style:"currency",currency:currency||"INR",maximumFractionDigits:2}).format(n);}catch(_){return(currency||"INR")+" "+n.toFixed(2);}}
+function getOrderProduct(o){return Array.isArray(o.products)?(o.products[0]||null):(o.products||null);}
+function updateOrderStats(){$("totalOrders").textContent=allOrders.length;$("pendingOrders").textContent=allOrders.filter(x=>x.status==="pending").length;$("paidOrders").textContent=allOrders.filter(x=>x.status==="paid").length;$("failedOrders").textContent=allOrders.filter(x=>x.status==="failed").length;$("refundedOrders").textContent=allOrders.filter(x=>x.status==="refunded").length;updateOverview();}
+async function loadOrders(){
+ const list=$("ordersList"),btn=$("refreshOrdersBtn");list.textContent="Loading customer orders...";message("ordersMessage","");btn.disabled=true;
+ try{const {data,error}=await db.functions.invoke("get-admin-orders",{body:{}});if(error){let detail=error.message||"Could not retrieve orders.";if(error.context&&typeof error.context.json==="function"){try{const r=await error.context.json();detail=r.error||r.message||detail;}catch(_){}}throw new Error(detail);}
+  if(!data||data.success!==true||!Array.isArray(data.orders))throw new Error(data?.error||"The order service returned an unexpected response.");allOrders=data.orders;updateOrderStats();renderOrders();message("ordersMessage","Loaded "+allOrders.length+" order record(s).","success");
+ }catch(err){allOrders=[];updateOrderStats();list.replaceChildren();const e=document.createElement("div");e.className="empty-state";e.textContent="Could not load customer orders.";list.appendChild(e);message("ordersMessage","Order loading failed: "+(err.message||"Unknown error"),"error");console.error("Order loading error:",err);}
+ finally{btn.disabled=false;}
+}
+function renderOrders(){
+ const list=$("ordersList"),search=$("orderSearch").value.trim().toLowerCase(),filter=$("orderStatusFilter").value;list.replaceChildren();
+ const filtered=allOrders.filter(o=>{const p=getOrderProduct(o),s=[o.id,o.user_id,o.product_id,o.customer_name,o.customer_email,o.format,o.status,o.payment_provider,o.payment_order_id,o.payment_id,p?.title,p?.category,p?.area].filter(Boolean).join(" ").toLowerCase();return(filter==="all"||o.status===filter)&&s.includes(search);});
+ if(!filtered.length){const e=document.createElement("div");e.className="empty-state";e.textContent=allOrders.length?"No orders match your search or status filter.":"No customer orders have been recorded yet.";list.appendChild(e);return;}
+ filtered.forEach(o=>{const p=getOrderProduct(o),card=document.createElement("article");card.className="order-card";const top=document.createElement("div");top.className="order-top";const group=document.createElement("div");const title=document.createElement("div");title.className="order-title";title.textContent=p?.title||"Product information unavailable";const customer=document.createElement("div");customer.className="order-meta";customer.textContent="Customer: "+(o.customer_name||"Name unavailable")+" | "+(o.customer_email||"Email unavailable");const id=document.createElement("div");id.className="order-meta order-id";id.textContent="Order ID: "+(o.id||"Unavailable");const created=document.createElement("div");created.className="order-meta";created.textContent="Ordered: "+formatDate(o.created_at);group.append(title,customer,id,created);const status=document.createElement("span");status.className=orderStatusClass(o.status);status.textContent=o.status||"Unknown";top.append(group,status);
+  const details=document.createElement("div");details.className="order-details";addDetail(details,"Product Category",p?.category);addDetail(details,"Study Area / Region",p?.area);addDetail(details,"Purchased Format",o.format?String(o.format).toUpperCase():null);addDetail(details,"Order Amount",formatOrderAmount(o.amount,o.currency));addDetail(details,"Payment Provider",o.payment_provider);addDetail(details,"Payment Order ID",o.payment_order_id);addDetail(details,"Payment ID / Transaction Reference",o.payment_id);addDetail(details,"Payment Date",formatDate(o.paid_at));addDetail(details,"Customer User ID",o.user_id);addDetail(details,"Product ID",o.product_id);card.append(top,details);list.appendChild(card);
+ });
+}
+$("refreshOrdersBtn").addEventListener("click",loadOrders);$("orderSearch").addEventListener("input",renderOrders);$("orderStatusFilter").addEventListener("change",renderOrders);
+
+function clearForm(){ $("productForm").reset();editingProduct=null;$("formHeading").textContent="Upload a New Map";$("saveBtn").textContent="Save Product";$("cancelEditBtn").classList.add("hidden");$("previewCurrent").textContent="";$("pdfCurrent").textContent="";$("gisCurrent").textContent="";}
+function startEditing(p){editingProduct=p;$("formHeading").textContent="Edit Product";$("saveBtn").textContent="Update Product";$("cancelEditBtn").classList.remove("hidden");$("title").value=p.title||"";$("category").value=p.category||"";$("area").value=p.area||"";$("state").value=p.state||"";$("district").value=p.district||"";$("mapScale").value=p.map_scale||"";$("resolution").value=p.resolution||"";$("coordinateSystem").value=p.coordinate_system||"";$("description").value=p.description||"";$("pdfPrice").value=p.pdf_price??"";$("gisPrice").value=p.gis_price??"";$("bundlePrice").value=p.bundle_price??"";$("productStatus").value=p.status||"draft";["previewFile","pdfFile","gisFile"].forEach(id=>$(id).value="");$("previewCurrent").textContent=p.preview_image_url?"Existing preview image is saved.":"No existing preview image.";$("pdfCurrent").textContent=p.pdf_file_path?"Existing PDF file is saved.":"No existing PDF file.";$("gisCurrent").textContent=p.gis_file_path?"Existing GIS file is saved.":"No existing GIS file.";message("uploadMessage","Editing: "+p.title);navigate("upload");window.scrollTo({top:0,behavior:"smooth"});}
+$("cancelEditBtn").addEventListener("click",()=>{clearForm();message("uploadMessage","Editing cancelled.");});
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("saveBtn");btn.disabled=true;const newFiles=[],oldFiles=[];
+ try{const preview=$("previewFile").files[0],pdf=$("pdfFile").files[0],gis=$("gisFile").files[0],pdfPrice=priceValue("pdfPrice"),gisPrice=priceValue("gisPrice"),bundlePrice=priceValue("bundlePrice"),status=$("productStatus").value;
+  if(status==="published"&&!preview&&!(editingProduct&&editingProduct.preview_image_url))throw new Error("Upload a preview image before publishing.");
+  if(status==="published"&&pdfPrice===null&&gisPrice===null&&bundlePrice===null)throw new Error("Add at least one price before publishing.");
+  message("uploadMessage","Uploading files and saving product...");let previewUrl=editingProduct?.preview_image_url||null,pdfPath=editingProduct?.pdf_file_path||null,gisPath=editingProduct?.gis_file_path||null;
+  if(preview){const path=await uploadFile("map-previews",preview);newFiles.push({bucket:"map-previews",path});previewUrl=db.storage.from("map-previews").getPublicUrl(path).data.publicUrl;const old=previewPathFromUrl(editingProduct?.preview_image_url);if(old)oldFiles.push({bucket:"map-previews",path:old});}
+  if(pdf){const path=await uploadFile("pdf-maps",pdf);newFiles.push({bucket:"pdf-maps",path});if(editingProduct?.pdf_file_path)oldFiles.push({bucket:"pdf-maps",path:editingProduct.pdf_file_path});pdfPath=path;}
+  if(gis){const path=await uploadFile("gis-datasets",gis);newFiles.push({bucket:"gis-datasets",path});if(editingProduct?.gis_file_path)oldFiles.push({bucket:"gis-datasets",path:editingProduct.gis_file_path});gisPath=path;}
+  const payload={title:$("title").value.trim(),category:$("category").value,area:$("area").value.trim(),state:$("state").value.trim()||null,district:$("district").value.trim()||null,description:$("description").value.trim()||null,map_scale:$("mapScale").value.trim()||null,resolution:$("resolution").value.trim()||null,coordinate_system:$("coordinateSystem").value.trim()||null,preview_image_url:previewUrl,pdf_file_path:pdfPath,gis_file_path:gisPath,pdf_price:pdfPrice,gis_price:gisPrice,bundle_price:bundlePrice,status};
+  const result=editingProduct?await db.from("products").update(payload).eq("id",editingProduct.id):await db.from("products").insert(payload);if(result.error)throw result.error;
+  for(const f of oldFiles){try{await removeFile(f.bucket,f.path);}catch(err){console.error("Old file cleanup failed:",err);}}
+  message("uploadMessage",editingProduct?"Product updated successfully!":"Product saved successfully!","success");clearForm();await loadProducts();navigate("products");
+ }catch(err){for(const f of newFiles){try{await removeFile(f.bucket,f.path);}catch(cleanup){console.error("New file cleanup failed:",cleanup);}}message("uploadMessage",err.message||"Something went wrong.","error");}
+ finally{btn.disabled=false;}
 });
-
-async function checkSession() {
-  const {data,error} = await db.auth.getSession();
-  if (error) {
-    message("loginMessage",error.message,"error");
-    return;
-  }
-  if (!data.session) {
-    showDashboard(false);
-    return;
-  }
-  if (!await verifyAdmin(data.session)) return;
-  showDashboard(true);
-  await Promise.all([loadProducts(),loadEnquiries(),loadOrders()]);
+function isPurchaseForeignKeyError(e){if(!e||e.code!=="23503")return false;return[e.message||"",e.details||"",e.hint||""].join(" ").includes("purchases_product_id_fkey");}
+async function deleteProduct(p){
+ if(!confirm("Attempt to permanently delete this product?\n\n"+p.title+"\n\nIf purchase history exists, the product will be archived instead. Existing purchase records and uploaded files will be preserved."))return;
+ try{const {error}=await db.from("products").delete().eq("id",p.id);if(error){if(isPurchaseForeignKeyError(error)){const {error:ae}=await db.from("products").update({status:"archived"}).eq("id",p.id);if(ae)throw new Error("The product has purchase history and could not be deleted. Archiving also failed: "+ae.message);if(editingProduct?.id===p.id)clearForm();await loadProducts();alert("Product archived successfully.\n\nIt has purchase history, so it was hidden from the public catalogue instead of being permanently deleted.\n\nPurchase records and uploaded files have been preserved.");return;}throw error;}
+  const files=[{bucket:"map-previews",path:previewPathFromUrl(p.preview_image_url)},{bucket:"pdf-maps",path:p.pdf_file_path},{bucket:"gis-datasets",path:p.gis_file_path}].filter(x=>x.path);let failed=false;for(const f of files){try{await removeFile(f.bucket,f.path);}catch(err){failed=true;console.error("File cleanup failed:",err);}}
+  if(editingProduct?.id===p.id)clearForm();await loadProducts();alert(failed?"Product record deleted, but one or more storage files could not be removed. Check Supabase Storage.":"Product deleted successfully.");
+ }catch(err){alert("Could not delete or archive product: "+err.message);}
 }
-
-/* QUOTATION MANAGEMENT */
-const QUOTATION_STATUSES = [
-  {value:"not_prepared",label:"Not Prepared"},
-  {value:"draft",label:"Draft"},
-  {value:"ready_to_send",label:"Ready to Send"},
-  {value:"sent",label:"Sent"},
-  {value:"accepted",label:"Accepted"},
-  {value:"rejected",label:"Rejected"}
-];
-
-function quotationStatusLabel(value) {
-  const item = QUOTATION_STATUSES.find(x => x.value === value);
-  return item ? item.label : "Not Prepared";
+async function loadProducts(){
+ const list=$("productsList");list.textContent="Loading products...";const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+ if(error){list.textContent="Could not load products: "+error.message;return;}allProducts=data||[];updateOverview();
+ if(!allProducts.length){list.textContent="No products have been added yet.";return;}list.replaceChildren();
+ allProducts.forEach(p=>{const item=document.createElement("div");item.className="product";const h=document.createElement("strong");h.textContent=p.title;const tag=document.createElement("span");tag.className="tag tag-"+(p.status||"draft");tag.textContent=p.status||"draft";const d=document.createElement("p");d.style.fontSize="12px";d.textContent=p.category+" | "+p.area+" | PDF: ₹"+(p.pdf_price??"Not set")+" | GIS: ₹"+(p.gis_price??"Not set")+" | Bundle: ₹"+(p.bundle_price??"Not set");item.append(h,tag,d);
+  if(p.preview_image_url){const img=document.createElement("img");img.className="product-preview";img.src=p.preview_image_url;img.alt="Map preview";item.appendChild(img);}
+  const edit=document.createElement("button");edit.textContent="Edit";edit.addEventListener("click",()=>startEditing(p));const del=document.createElement("button");del.textContent="Delete / Archive";del.className="danger";del.addEventListener("click",()=>deleteProduct(p));item.append(edit,del);list.appendChild(item);
+ });
 }
-
-function addQuotationManager(parent,item) {
-  const box = document.createElement("div");
-  box.className = "quotation-box";
-
-  const heading = document.createElement("h3");
-  heading.textContent = "Quotation Management";
-
-  const currentStatus = document.createElement("div");
-  currentStatus.className = "quotation-status";
-  currentStatus.textContent = "Quotation: " + quotationStatusLabel(item.quotation_status);
-
-  const responseBox = document.createElement("div");
-  responseBox.className = "customer-response-box";
-
-  const responseHeading = document.createElement("div");
-  responseHeading.className = "customer-response-label";
-  responseHeading.textContent = "Customer Response";
-
-  const responseValue = document.createElement("span");
-  responseValue.className = "customer-response-value";
-
-  const customerResponse = item.customer_response || "awaiting_response";
-  if (customerResponse === "accepted") {
-    responseValue.textContent = "Accepted";
-    responseValue.classList.add("response-accepted");
-  } else if (customerResponse === "rejected") {
-    responseValue.textContent = "Rejected";
-    responseValue.classList.add("response-rejected");
-  } else {
-    responseValue.textContent = "Awaiting Response";
-    responseValue.classList.add("response-awaiting");
-  }
-
-  const responseDate = document.createElement("div");
-  responseDate.className = "customer-response-date";
-  responseDate.textContent = customerResponse === "awaiting_response"
-    ? "The customer has not responded yet."
-    : "Responded on: " + formatDate(item.customer_response_at);
-
-  responseBox.append(responseHeading,responseValue,responseDate);
-
-  const grid = document.createElement("div");
-  grid.className = "quotation-grid";
-
-  function createField(labelText,type,value,placeholder) {
-    const wrapper = document.createElement("div");
-    const label = document.createElement("label");
-    label.textContent = labelText;
-    const input = document.createElement(type === "textarea" ? "textarea" : "input");
-    if (type !== "textarea") input.type = type;
-    input.value = value ?? "";
-    if (placeholder) input.placeholder = placeholder;
-    wrapper.append(label,input);
-    grid.appendChild(wrapper);
-    return input;
-  }
-
-  const amount = createField("Quotation Amount (₹) *","number",item.quotation_amount,"Enter project amount");
-  amount.min = "0";
-  amount.step = "0.01";
-
-  const validUntil = createField("Quotation Valid Until","date",item.quotation_valid_until);
-  const details = createField("Cost Breakdown / Quotation Details","textarea",item.quotation_details,"Example: Geological mapping ₹5,000; GIS processing ₹3,000.");
-
-  const statusWrapper = document.createElement("div");
-  const statusLabel = document.createElement("label");
-  statusLabel.textContent = "Quotation Status";
-  const status = document.createElement("select");
-
-  QUOTATION_STATUSES.forEach(optionData => {
-    const option = document.createElement("option");
-    option.value = optionData.value;
-    option.textContent = optionData.label;
-    status.appendChild(option);
-  });
-
-  status.value = item.quotation_status || "not_prepared";
-  statusWrapper.append(statusLabel,status);
-  grid.appendChild(statusWrapper);
-
-  const actions = document.createElement("div");
-  actions.className = "quotation-actions";
-
-  const saveButton = document.createElement("button");
-  saveButton.type = "button";
-  saveButton.textContent = "Save Quotation";
-
-  const savedPreview = document.createElement("div");
-  savedPreview.className = "quotation-saved";
-
-  function renderSavedPreview() {
-    if (item.quotation_amount === null || item.quotation_amount === undefined) {
-      savedPreview.classList.add("hidden");
-      savedPreview.textContent = "";
-      return;
-    }
-    savedPreview.classList.remove("hidden");
-    savedPreview.textContent =
-      "Saved Quotation: ₹" + Number(item.quotation_amount).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}) +
-      " | Valid Until: " + (item.quotation_valid_until || "Not specified") +
-      " | Status: " + quotationStatusLabel(item.quotation_status) +
-      " | Last saved: " + formatDate(item.quotation_created_at) +
-      (item.quotation_sent_at ? " | Marked sent: " + formatDate(item.quotation_sent_at) : "");
-    if (item.quotation_details) savedPreview.textContent += "\nDetails: " + item.quotation_details;
-  }
-  renderSavedPreview();
-
-  const messageBox = document.createElement("div");
-  messageBox.className = "status";
-  messageBox.setAttribute("aria-live","polite");
-
-  saveButton.addEventListener("click",async () => {
-    const quotationAmount = amount.value.trim();
-
-    if (quotationAmount === "" || !Number.isFinite(Number(quotationAmount)) || Number(quotationAmount) < 0) {
-      messageBox.textContent = "Please enter a valid quotation amount.";
-      messageBox.className = "status error";
-      return;
-    }
-    if (status.value === "not_prepared") {
-      messageBox.textContent = "Choose Draft, Ready to Send, Sent, Accepted or Rejected.";
-      messageBox.className = "status error";
-      return;
-    }
-    if (validUntil.value && validUntil.value < new Date().toISOString().slice(0,10)) {
-      messageBox.textContent = "The quotation validity date cannot be in the past.";
-      messageBox.className = "status error";
-      return;
-    }
-
-    saveButton.disabled = true;
-    messageBox.textContent = "Saving quotation...";
-    messageBox.className = "status";
-
-    const now = new Date().toISOString();
-    const quotationData = {
-      quotation_amount:Number(quotationAmount),
-      quotation_currency:"INR",
-      quotation_details:details.value.trim() || null,
-      quotation_valid_until:validUntil.value || null,
-      quotation_status:status.value,
-      quotation_created_at:now,
-      quotation_sent_at:status.value === "sent" ? (item.quotation_sent_at || now) : null
-    };
-
-    try {
-      const {data,error} = await db.from("custom_map_requests").update(quotationData).eq("id",item.id).select().single();
-      if (error) throw error;
-      Object.assign(item,data);
-      currentStatus.textContent = "Quotation: " + quotationStatusLabel(item.quotation_status);
-      renderSavedPreview();
-      messageBox.textContent = "Quotation saved successfully.";
-      messageBox.className = "status success";
-    } catch(error) {
-      messageBox.textContent = "Could not save quotation: " + error.message;
-      messageBox.className = "status error";
-    } finally {
-      saveButton.disabled = false;
-    }
-  });
-
-  actions.appendChild(saveButton);
-
-  const sendButton = document.createElement("button");
-  sendButton.type = "button";
-  sendButton.textContent = "Send Quotation Email";
-  sendButton.className = "secondary";
-
-  sendButton.addEventListener("click",async () => {
-    if (item.quotation_amount === null || item.quotation_amount === undefined || !Number.isFinite(Number(item.quotation_amount))) {
-      messageBox.textContent = "Please save a valid quotation amount first.";
-      messageBox.className = "status error";
-      return;
-    }
-    if (!item.email) {
-      messageBox.textContent = "Customer email address is missing.";
-      messageBox.className = "status error";
-      return;
-    }
-    if (
-      amount.value.trim() !== String(item.quotation_amount) ||
-      details.value.trim() !== (item.quotation_details || "") ||
-      validUntil.value !== (item.quotation_valid_until || "")
-    ) {
-      messageBox.textContent = "Please save your latest quotation changes before sending.";
-      messageBox.className = "status error";
-      return;
-    }
-
-    if (!confirm("Send the saved quotation to:\n" + item.email + "\n\nAmount: ₹" + Number(item.quotation_amount).toLocaleString("en-IN"))) return;
-
-    sendButton.disabled = true;
-    saveButton.disabled = true;
-    messageBox.textContent = "Sending quotation email...";
-    messageBox.className = "status";
-
-    try {
-      const {data,error} = await db.functions.invoke("send-enquiry-quotation",{body:{requestId:item.id}});
-      if (error) {
-        let detail = error.message;
-        if (error.context && typeof error.context.json === "function") {
-          try {
-            const response = await error.context.json();
-            detail = response.error || response.message || detail;
-          } catch (_) {}
-        }
-        throw new Error(detail);
-      }
-      if (!data || !data.success) throw new Error(data?.error || "The email service did not confirm delivery.");
-
-      const sentAt = new Date().toISOString();
-      const {data:updated,error:updateError} = await db.from("custom_map_requests")
-        .update({quotation_status:"sent",quotation_sent_at:sentAt})
-        .eq("id",item.id).select().single();
-
-      if (updateError) {
-        Object.assign(item,{quotation_status:"sent",quotation_sent_at:sentAt});
-        messageBox.textContent = "Email accepted by Resend, but quotation status could not be updated: " + updateError.message;
-        messageBox.className = "status error";
-      } else {
-        Object.assign(item,updated);
-        status.value = "sent";
-        currentStatus.textContent = "Quotation: " + quotationStatusLabel(item.quotation_status);
-        renderSavedPreview();
-        messageBox.textContent = "Quotation email sent successfully! Resend ID: " + (data.emailId || "Not provided");
-        messageBox.className = "status success";
-      }
-    } catch(error) {
-      messageBox.textContent = "Email sending failed: " + error.message;
-      messageBox.className = "status error";
-    } finally {
-      sendButton.disabled = false;
-      saveButton.disabled = false;
-    }
-  });
-
-  actions.appendChild(sendButton);
-  box.append(heading,currentStatus,responseBox,grid,actions,savedPreview,messageBox);
-  parent.appendChild(box);
-}
-
-/* PROJECT PROGRESS MANAGER */
-const PROJECT_STAGES = [
-  {value:"project_accepted",label:"Project Accepted"},
-  {value:"data_collection",label:"Data Collection"},
-  {value:"gis_processing",label:"GIS Processing"},
-  {value:"quality_check",label:"Quality Checking"},
-  {value:"final_preparation",label:"Final Preparation"},
-  {value:"completed",label:"Completed"},
-  {value:"on_hold",label:"On Hold"}
-];
-
-function projectStageLabel(value) {
-  const stage = PROJECT_STAGES.find(item => item.value === value);
-  return stage ? stage.label : value;
-}
-
-function addProjectProgressManager(parent,item) {
-  const box = document.createElement("div");
-  box.className = "progress-box";
-  const heading = document.createElement("h3");
-  heading.textContent = "Project Progress Manager";
-  box.appendChild(heading);
-
-  const isAccepted = item.customer_response === "accepted" || item.quotation_status === "accepted";
-  if (!isAccepted) {
-    const notice = document.createElement("p");
-    notice.textContent = "Progress management is available after the customer accepts the quotation.";
-    box.appendChild(notice);
-    parent.appendChild(box);
-    return;
-  }
-
-  const form = document.createElement("div");
-  form.className = "progress-form";
-
-  function createField(labelText,type,options={}) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "progress-field";
-    if (options.fullWidth) wrapper.classList.add("full-width");
-    const label = document.createElement("label");
-    label.textContent = labelText;
-    let input;
-
-    if (type === "select") {
-      input = document.createElement("select");
-      PROJECT_STAGES.forEach(stage => {
-        const option = document.createElement("option");
-        option.value = stage.value;
-        option.textContent = stage.label;
-        input.appendChild(option);
-      });
-    } else if (type === "textarea") {
-      input = document.createElement("textarea");
-      input.placeholder = options.placeholder || "";
-      input.maxLength = 3000;
-    } else {
-      input = document.createElement("input");
-      input.type = type;
-    }
-
-    if (options.value !== undefined) input.value = options.value;
-    if (options.min !== undefined) input.min = options.min;
-    if (options.max !== undefined) input.max = options.max;
-    if (options.step !== undefined) input.step = options.step;
-    wrapper.append(label,input);
-    form.appendChild(wrapper);
-    return input;
-  }
-
-  const stage = createField("Project Stage","select");
-  const percentage = createField("Progress Percentage (%)","number",{value:"0",min:"0",max:"100",step:"1"});
-  const expectedDate = createField("Expected Completion Date","date");
-  const notes = createField("Progress Update / Notes","textarea",{fullWidth:true,placeholder:"Describe completed work, current activities, findings or next steps..."});
-
-  const visibilityWrapper = document.createElement("label");
-  visibilityWrapper.className = "progress-checkbox";
-  const visibility = document.createElement("input");
-  visibility.type = "checkbox";
-  visibility.checked = true;
-  const visibilityText = document.createElement("span");
-  visibilityText.textContent = "Make this update visible to the customer";
-  visibilityWrapper.append(visibility,visibilityText);
-
-  const saveButton = document.createElement("button");
-  saveButton.type = "button";
-  saveButton.textContent = "Save Progress Update";
-
-  const messageBox = document.createElement("div");
-  messageBox.className = "status";
-  messageBox.setAttribute("aria-live","polite");
-
-  const historyHeading = document.createElement("h3");
-  historyHeading.textContent = "Project Progress History";
-  historyHeading.style.marginTop = "20px";
-
-  const history = document.createElement("div");
-  history.className = "progress-history";
-  history.textContent = "Loading progress history...";
-
-  async function loadProgressHistory() {
-    history.textContent = "Loading progress history...";
-    const {data,error} = await db.from("custom_map_progress_updates")
-      .select("*").eq("request_id",item.id).order("created_at",{ascending:false});
-
-    if (error) {
-      history.textContent = "Could not load progress history: " + error.message;
-      return;
-    }
-    history.replaceChildren();
-    if (!data || data.length === 0) {
-      history.textContent = "No progress updates have been added yet.";
-      return;
-    }
-
-    data.forEach(update => {
-      const entry = document.createElement("div");
-      entry.className = "progress-entry";
-      const title = document.createElement("strong");
-      title.textContent = projectStageLabel(update.stage);
-      const progressText = document.createElement("div");
-      progressText.textContent = "Progress: " + update.progress_percent + "%";
-      const bar = document.createElement("div");
-      bar.className = "progress-bar";
-      const fill = document.createElement("div");
-      fill.className = "progress-bar-fill";
-      fill.style.width = Math.max(0,Math.min(100,Number(update.progress_percent))) + "%";
-      bar.appendChild(fill);
-      const updateNote = document.createElement("p");
-      updateNote.textContent = update.update_note || "No additional notes provided.";
-      const meta = document.createElement("div");
-      meta.className = "progress-meta";
-      const updatedDate = document.createElement("div");
-      updatedDate.textContent = "Updated: " + formatDate(update.created_at);
-      const completionDate = document.createElement("div");
-      completionDate.textContent = "Expected completion: " + (update.expected_completion_date || "Not specified");
-      const visibilityLabel = document.createElement("span");
-      visibilityLabel.className = "progress-visibility " + (update.is_customer_visible ? "visible" : "private");
-      visibilityLabel.textContent = update.is_customer_visible ? "Customer Visible" : "Admin Only";
-      meta.append(updatedDate,completionDate,visibilityLabel);
-      entry.append(title,progressText,bar,updateNote,meta);
-      history.appendChild(entry);
-    });
-  }
-
-  saveButton.addEventListener("click",async () => {
-    const progressValue = percentage.value.trim();
-    const progress = Number(progressValue);
-
-    if (progressValue === "" || !Number.isInteger(progress) || progress < 0 || progress > 100) {
-      messageBox.textContent = "Enter a whole-number progress percentage between 0 and 100.";
-      messageBox.className = "status error";
-      return;
-    }
-    if (stage.value === "completed" && progress !== 100) {
-      messageBox.textContent = "A completed project must have 100% progress.";
-      messageBox.className = "status error";
-      return;
-    }
-    if (progress === 100 && stage.value !== "completed") {
-      messageBox.textContent = "Select Completed when project progress reaches 100%.";
-      messageBox.className = "status error";
-      return;
-    }
-    if (expectedDate.value && expectedDate.value < new Date().toISOString().slice(0,10)) {
-      messageBox.textContent = "Expected completion date cannot be in the past.";
-      messageBox.className = "status error";
-      return;
-    }
-
-    saveButton.disabled = true;
-    messageBox.textContent = "Saving project progress...";
-    messageBox.className = "status";
-
-    try {
-      const progressData = {
-        request_id:item.id,
-        stage:stage.value,
-        progress_percent:progress,
-        update_note:notes.value.trim() || null,
-        expected_completion_date:expectedDate.value || null,
-        is_customer_visible:visibility.checked
-      };
-      const {error} = await db.from("custom_map_progress_updates").insert(progressData);
-      if (error) throw error;
-      messageBox.textContent = "Progress update saved successfully.";
-      messageBox.className = "status success";
-      notes.value = "";
-      await loadProgressHistory();
-    } catch(error) {
-      messageBox.textContent = "Could not save progress: " + error.message;
-      messageBox.className = "status error";
-    } finally {
-      saveButton.disabled = false;
-    }
-  });
-
-  box.append(form,visibilityWrapper,saveButton,messageBox,historyHeading,history);
-  parent.appendChild(box);
-  loadProgressHistory();
-}
-
-/* CUSTOM MAP ENQUIRIES */
-const ENQUIRY_STATUSES = [
-  {value:"new",label:"New"},
-  {value:"under_review",label:"Under Review"},
-  {value:"quotation_sent",label:"Quotation Sent"},
-  {value:"approved",label:"Approved"},
-  {value:"in_progress",label:"In Progress"},
-  {value:"completed",label:"Completed"},
-  {value:"rejected",label:"Rejected"}
-];
-
-function statusLabel(status) {
-  const match = ENQUIRY_STATUSES.find(item => item.value === status);
-  return match ? match.label : status || "New";
-}
-
-function statusClass(status) {
-  return "tag tag-" + String(status || "new").replaceAll("_","-");
-}
-
-async function loadEnquiries() {
-  const list = $("enquiriesList");
-  list.textContent = "Loading enquiries...";
-  message("enquiriesMessage","");
-
-  const {data,error} = await db.from("custom_map_requests")
-    .select("*").order("created_at",{ascending:false});
-
-  if (error) {
-    list.textContent = "Could not load enquiries: " + error.message;
-    message("enquiriesMessage","Check your administrator access policies and Supabase permissions.","error");
-    return;
-  }
-  allEnquiries = data || [];
-  updateEnquiryStats();
-  renderEnquiries();
-}
-
-function updateEnquiryStats() {
-  $("totalEnquiries").textContent = allEnquiries.length;
-  $("newEnquiries").textContent = allEnquiries.filter(item => !item.status || item.status === "new").length;
-  $("activeEnquiries").textContent = allEnquiries.filter(item => item.status === "in_progress").length;
-  $("completedEnquiries").textContent = allEnquiries.filter(item => item.status === "completed").length;
-}
-
-function renderEnquiries() {
-  const list = $("enquiriesList");
-  const search = $("enquirySearch").value.trim().toLowerCase();
-  const statusFilter = $("enquiryStatusFilter").value;
-  list.replaceChildren();
-
-  const filtered = allEnquiries.filter(item => {
-    const matchesStatus = statusFilter === "all" || (item.status || "new") === statusFilter;
-    const searchable = [item.customer_name,item.email,item.organization,item.study_area,item.map_type,item.requirements].join(" ").toLowerCase();
-    return matchesStatus && searchable.includes(search);
-  });
-
-  if (filtered.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.textContent = allEnquiries.length ? "No enquiries match your search or status filter." : "No custom map enquiries have been received yet.";
-    list.appendChild(empty);
-    return;
-  }
-
-  filtered.forEach(item => {
-    const card = document.createElement("article");
-    card.className = "enquiry";
-    const top = document.createElement("div");
-    top.className = "enquiry-top";
-    const titleGroup = document.createElement("div");
-    const title = document.createElement("div");
-    title.className = "enquiry-title";
-    title.textContent = item.customer_name || "Unnamed Customer";
-    const email = document.createElement("div");
-    email.className = "enquiry-meta";
-    email.textContent = item.email || "No email provided";
-    const date = document.createElement("div");
-    date.className = "enquiry-meta";
-    date.textContent = "Submitted: " + formatDate(item.created_at);
-    titleGroup.append(title,email,date);
-
-    const statusGroup = document.createElement("div");
-    const statusSelect = document.createElement("select");
-    statusSelect.className = "enquiry-status";
-    statusSelect.setAttribute("aria-label","Update enquiry status");
-
-    ENQUIRY_STATUSES.forEach(status => {
-      const option = document.createElement("option");
-      option.value = status.value;
-      option.textContent = status.label;
-      statusSelect.appendChild(option);
-    });
-    statusSelect.value = item.status || "new";
-
-    const statusMessage = document.createElement("div");
-    statusMessage.className = "hint";
-    statusMessage.style.marginTop = "6px";
-
-    statusSelect.addEventListener("change",async () => {
-      const newStatus = statusSelect.value;
-      const previousStatus = item.status || "new";
-      statusSelect.disabled = true;
-      statusMessage.textContent = "Updating...";
-
-      const {error} = await db.from("custom_map_requests")
-        .update({status:newStatus}).eq("id",item.id);
-
-      statusSelect.disabled = false;
-      if (error) {
-        statusSelect.value = previousStatus;
-        statusMessage.textContent = "Update failed: " + error.message;
-        statusMessage.className = "hint error";
-        return;
-      }
-      item.status = newStatus;
-      statusMessage.textContent = "Status updated successfully.";
-      statusMessage.className = "hint success";
-      updateEnquiryStats();
-    });
-
-    statusGroup.append(statusSelect,statusMessage);
-    top.append(titleGroup,statusGroup);
-
-    const details = document.createElement("div");
-    details.className = "enquiry-details";
-    addDetail(details,"Organisation / Institution",item.organization);
-    addDetail(details,"Study Area / Location",item.study_area);
-    addDetail(details,"Requested Mapping Service",item.map_type);
-    addDetail(details,"Required Output Formats",item.output_formats);
-    addDetail(details,"Required Map Scale",item.map_scale);
-    addDetail(details,"Required Resolution",item.resolution);
-    addDetail(details,"Expected Delivery Date",item.deadline);
-    addDetail(details,"Reference Data Available",item.reference_data);
-    addDetail(details,"Project Requirements",item.requirements);
-
-    const filesBox = document.createElement("div");
-    filesBox.className = "detail-box";
-    const filesHeading = document.createElement("div");
-    filesHeading.className = "detail-label";
-    filesHeading.textContent = "Uploaded Study Area / Boundary Files";
-    const filesContainer = document.createElement("div");
-    filesContainer.className = "file-list";
-    const paths = Array.isArray(item.boundary_file_paths) ? item.boundary_file_paths : [];
-
-    if (paths.length === 0) {
-      const noFiles = document.createElement("div");
-      noFiles.className = "detail-value";
-      noFiles.textContent = "No boundary files uploaded.";
-      filesContainer.appendChild(noFiles);
-    } else {
-      paths.forEach(path => {
-        const fileRow = document.createElement("div");
-        fileRow.className = "file-item";
-        const fileName = document.createElement("span");
-        fileName.className = "file-name";
-        const safePath = String(path);
-        fileName.textContent = safePath.split("/").pop();
-
-        const downloadButton = document.createElement("button");
-        downloadButton.type = "button";
-        downloadButton.className = "secondary small-button";
-        downloadButton.textContent = "Generate Download Link";
-        const linkArea = document.createElement("div");
-        linkArea.style.width = "100%";
-
-        downloadButton.addEventListener("click",async () => {
-          downloadButton.disabled = true;
-          downloadButton.textContent = "Generating...";
-          linkArea.replaceChildren();
-          const {data,error} = await db.storage.from("custom-map-uploads").createSignedUrl(safePath,300);
-          downloadButton.disabled = false;
-          downloadButton.textContent = "Generate Download Link";
-
-          if (error) {
-            const errorText = document.createElement("span");
-            errorText.className = "hint error";
-            errorText.textContent = "Could not generate link: " + error.message;
-            linkArea.appendChild(errorText);
-            return;
-          }
-
-          const anchor = document.createElement("a");
-          anchor.className = "file-link";
-          anchor.href = data.signedUrl;
-          anchor.target = "_blank";
-          anchor.rel = "noopener noreferrer";
-          anchor.textContent = "Open / Download File (link expires in 5 minutes)";
-          linkArea.appendChild(anchor);
-        });
-
-        fileRow.append(fileName,downloadButton,linkArea);
-        filesContainer.appendChild(fileRow);
-      });
-    }
-
-    filesBox.append(filesHeading,filesContainer);
-    details.appendChild(filesBox);
-    addProjectProgressManager(details,item);
-    addQuotationManager(details,item);
-    card.append(top,details);
-    list.appendChild(card);
-  });
-}
-
-$("refreshEnquiriesBtn").addEventListener("click",loadEnquiries);
-$("enquirySearch").addEventListener("input",renderEnquiries);
-$("enquiryStatusFilter").addEventListener("change",renderEnquiries);
-
-/* CUSTOMER ORDERS */
-function orderStatusClass(status) {
-  const allowed = ["paid","pending","failed","refunded"];
-  return allowed.includes(status) ? "order-status order-status-" + status : "order-status";
-}
-
-function formatOrderAmount(amount,currency) {
-  const value = Number(amount);
-  if (!Number.isFinite(value)) return "Amount unavailable";
-  try {
-    return new Intl.NumberFormat("en-IN",{style:"currency",currency:currency || "INR",maximumFractionDigits:2}).format(value);
-  } catch (_) {
-    return (currency || "INR") + " " + value.toFixed(2);
-  }
-}
-
-function getOrderProduct(order) {
-  return Array.isArray(order.products) ? (order.products[0] || null) : (order.products || null);
-}
-
-function updateOrderStats() {
-  $("totalOrders").textContent = allOrders.length;
-  $("pendingOrders").textContent = allOrders.filter(o => o.status === "pending").length;
-  $("paidOrders").textContent = allOrders.filter(o => o.status === "paid").length;
-  $("failedOrders").textContent = allOrders.filter(o => o.status === "failed").length;
-  $("refundedOrders").textContent = allOrders.filter(o => o.status === "refunded").length;
-}
-
-async function loadOrders() {
-  const list = $("ordersList");
-  const button = $("refreshOrdersBtn");
-  list.textContent = "Loading customer orders...";
-  message("ordersMessage","");
-  button.disabled = true;
-
-  try {
-    const {data,error} = await db.functions.invoke("get-admin-orders",{body:{}});
-    if (error) {
-      let detail = error.message || "Could not retrieve orders.";
-      if (error.context && typeof error.context.json === "function") {
-        try {
-          const response = await error.context.json();
-          detail = response.error || response.message || detail;
-        } catch (_) {}
-      }
-      throw new Error(detail);
-    }
-
-    if (!data || data.success !== true || !Array.isArray(data.orders)) {
-      throw new Error(data?.error || "The order service returned an unexpected response.");
-    }
-
-    allOrders = data.orders;
-    updateOrderStats();
-    renderOrders();
-    message("ordersMessage","Loaded " + allOrders.length + " order record(s).","success");
-  } catch(error) {
-    allOrders = [];
-    updateOrderStats();
-    list.replaceChildren();
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.textContent = "Could not load customer orders.";
-    list.appendChild(empty);
-    message("ordersMessage","Order loading failed: " + (error.message || "Unknown error"),"error");
-    console.error("Order loading error:",error);
-  } finally {
-    button.disabled = false;
-  }
-}
-
-function renderOrders() {
-  const list = $("ordersList");
-  const search = $("orderSearch").value.trim().toLowerCase();
-  const statusFilter = $("orderStatusFilter").value;
-  list.replaceChildren();
-
-  const filtered = allOrders.filter(order => {
-    const matchesStatus = statusFilter === "all" || order.status === statusFilter;
-    const product = getOrderProduct(order);
-    const searchable = [
-      order.id,order.user_id,order.product_id,order.customer_name,
-      order.customer_email,order.format,order.status,order.payment_provider,
-      order.payment_order_id,order.payment_id,
-      product?.title,product?.category,product?.area
-    ].filter(Boolean).join(" ").toLowerCase();
-    return matchesStatus && searchable.includes(search);
-  });
-
-  if (filtered.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.textContent = allOrders.length
-      ? "No orders match your search or status filter."
-      : "No customer orders have been recorded yet.";
-    list.appendChild(empty);
-    return;
-  }
-
-  filtered.forEach(order => {
-    const product = getOrderProduct(order);
-    const card = document.createElement("article");
-    card.className = "order-card";
-
-    const top = document.createElement("div");
-    top.className = "order-top";
-    const titleGroup = document.createElement("div");
-
-    const title = document.createElement("div");
-    title.className = "order-title";
-    title.textContent = product?.title || "Product information unavailable";
-
-    const customer = document.createElement("div");
-    customer.className = "order-meta";
-    customer.textContent = "Customer: " + (order.customer_name || "Name unavailable") +
-      " | " + (order.customer_email || "Email unavailable");
-
-    const orderId = document.createElement("div");
-    orderId.className = "order-meta order-id";
-    orderId.textContent = "Order ID: " + (order.id || "Unavailable");
-
-    const created = document.createElement("div");
-    created.className = "order-meta";
-    created.textContent = "Ordered: " + formatDate(order.created_at);
-
-    titleGroup.append(title,customer,orderId,created);
-
-    const status = document.createElement("span");
-    status.className = orderStatusClass(order.status);
-    status.textContent = order.status || "Unknown";
-    top.append(titleGroup,status);
-
-    const details = document.createElement("div");
-    details.className = "order-details";
-    addDetail(details,"Product Category",product?.category);
-    addDetail(details,"Study Area / Region",product?.area);
-    addDetail(details,"Purchased Format",order.format ? String(order.format).toUpperCase() : null);
-    addDetail(details,"Order Amount",formatOrderAmount(order.amount,order.currency));
-    addDetail(details,"Payment Provider",order.payment_provider);
-    addDetail(details,"Payment Order ID",order.payment_order_id);
-    addDetail(details,"Payment ID / Transaction Reference",order.payment_id);
-    addDetail(details,"Payment Date",formatDate(order.paid_at));
-    addDetail(details,"Customer User ID",order.user_id);
-    addDetail(details,"Product ID",order.product_id);
-
-    card.append(top,details);
-    list.appendChild(card);
-  });
-}
-
-$("refreshOrdersBtn").addEventListener("click",loadOrders);
-$("orderSearch").addEventListener("input",renderOrders);
-$("orderStatusFilter").addEventListener("change",renderOrders);
-
-/* PRODUCT MANAGEMENT */
-function clearForm() {
-  $("productForm").reset();
-  editingProduct = null;
-  $("formHeading").textContent = "Upload a New Map";
-  $("saveBtn").textContent = "Save Product";
-  $("cancelEditBtn").classList.add("hidden");
-  $("previewCurrent").textContent = "";
-  $("pdfCurrent").textContent = "";
-  $("gisCurrent").textContent = "";
-}
-
-function startEditing(product) {
-  editingProduct = product;
-  $("formHeading").textContent = "Edit Product";
-  $("saveBtn").textContent = "Update Product";
-  $("cancelEditBtn").classList.remove("hidden");
-
-  $("title").value = product.title || "";
-  $("category").value = product.category || "";
-  $("area").value = product.area || "";
-  $("state").value = product.state || "";
-  $("district").value = product.district || "";
-  $("mapScale").value = product.map_scale || "";
-  $("resolution").value = product.resolution || "";
-  $("coordinateSystem").value = product.coordinate_system || "";
-  $("description").value = product.description || "";
-  $("pdfPrice").value = product.pdf_price ?? "";
-  $("gisPrice").value = product.gis_price ?? "";
-  $("bundlePrice").value = product.bundle_price ?? "";
-  $("productStatus").value = product.status || "draft";
-
-  $("previewFile").value = "";
-  $("pdfFile").value = "";
-  $("gisFile").value = "";
-  $("previewCurrent").textContent = product.preview_image_url ? "Existing preview image is saved." : "No existing preview image.";
-  $("pdfCurrent").textContent = product.pdf_file_path ? "Existing PDF file is saved." : "No existing PDF file.";
-  $("gisCurrent").textContent = product.gis_file_path ? "Existing GIS file is saved." : "No existing GIS file.";
-
-  message("uploadMessage","Editing: " + product.title);
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-$("cancelEditBtn").addEventListener("click",() => {
-  clearForm();
-  message("uploadMessage","Editing cancelled.");
-});
-
-$("productForm").addEventListener("submit",async event => {
-  event.preventDefault();
-  const button = $("saveBtn");
-  button.disabled = true;
-  const newFiles = [];
-  const oldFilesToRemove = [];
-
-  try {
-    const previewFile = $("previewFile").files[0];
-    const pdfFile = $("pdfFile").files[0];
-    const gisFile = $("gisFile").files[0];
-    const pdfPrice = priceValue("pdfPrice");
-    const gisPrice = priceValue("gisPrice");
-    const bundlePrice = priceValue("bundlePrice");
-    const status = $("productStatus").value;
-
-    if (status === "published" && !previewFile && !(editingProduct && editingProduct.preview_image_url)) {
-      throw new Error("Upload a preview image before publishing.");
-    }
-    if (status === "published" && pdfPrice === null && gisPrice === null && bundlePrice === null) {
-      throw new Error("Add at least one price before publishing.");
-    }
-
-    message("uploadMessage","Uploading files and saving product...");
-    let previewUrl = editingProduct?.preview_image_url || null;
-    let pdfPath = editingProduct?.pdf_file_path || null;
-    let gisPath = editingProduct?.gis_file_path || null;
-
-    if (previewFile) {
-      const path = await uploadFile("map-previews",previewFile);
-      newFiles.push({bucket:"map-previews",path});
-      const {data} = db.storage.from("map-previews").getPublicUrl(path);
-      previewUrl = data.publicUrl;
-      const oldPath = previewPathFromUrl(editingProduct?.preview_image_url);
-      if (oldPath) oldFilesToRemove.push({bucket:"map-previews",path:oldPath});
-    }
-
-    if (pdfFile) {
-      const path = await uploadFile("pdf-maps",pdfFile);
-      newFiles.push({bucket:"pdf-maps",path});
-      if (editingProduct?.pdf_file_path) oldFilesToRemove.push({bucket:"pdf-maps",path:editingProduct.pdf_file_path});
-      pdfPath = path;
-    }
-
-    if (gisFile) {
-      const path = await uploadFile("gis-datasets",gisFile);
-      newFiles.push({bucket:"gis-datasets",path});
-      if (editingProduct?.gis_file_path) oldFilesToRemove.push({bucket:"gis-datasets",path:editingProduct.gis_file_path});
-      gisPath = path;
-    }
-
-    const productData = {
-      title:$("title").value.trim(),
-      category:$("category").value,
-      area:$("area").value.trim(),
-      state:$("state").value.trim() || null,
-      district:$("district").value.trim() || null,
-      description:$("description").value.trim() || null,
-      map_scale:$("mapScale").value.trim() || null,
-      resolution:$("resolution").value.trim() || null,
-      coordinate_system:$("coordinateSystem").value.trim() || null,
-      preview_image_url:previewUrl,
-      pdf_file_path:pdfPath,
-      gis_file_path:gisPath,
-      pdf_price:pdfPrice,
-      gis_price:gisPrice,
-      bundle_price:bundlePrice,
-      status
-    };
-
-    let result;
-    if (editingProduct) {
-      result = await db.from("products").update(productData).eq("id",editingProduct.id);
-    } else {
-      result = await db.from("products").insert(productData);
-    }
-    if (result.error) throw result.error;
-
-    for (const file of oldFilesToRemove) {
-      try { await removeFile(file.bucket,file.path); }
-      catch(cleanupError) { console.error("Old file cleanup failed:",cleanupError); }
-    }
-
-    message("uploadMessage",editingProduct ? "Product updated successfully!" : "Product saved successfully!","success");
-    clearForm();
-    await loadProducts();
-  } catch(error) {
-    for (const file of newFiles) {
-      try { await removeFile(file.bucket,file.path); }
-      catch(cleanupError) { console.error("New file cleanup failed:",cleanupError); }
-    }
-    message("uploadMessage",error.message || "Something went wrong.","error");
-  } finally {
-    button.disabled = false;
-  }
-});
-
-function isPurchaseForeignKeyError(error) {
-  if (!error || error.code !== "23503") return false;
-  const errorText = [error.message || "",error.details || "",error.hint || ""].join(" ");
-  return errorText.includes("purchases_product_id_fkey");
-}
-
-async function deleteProduct(product) {
-  const confirmed = confirm(
-    "Attempt to permanently delete this product?\n\n" + product.title +
-    "\n\nIf purchase history exists, the product will be archived instead. Existing purchase records and uploaded files will be preserved."
-  );
-  if (!confirmed) return;
-
-  try {
-    const {error} = await db.from("products").delete().eq("id",product.id);
-    if (error) {
-      if (isPurchaseForeignKeyError(error)) {
-        const {error:archiveError} = await db.from("products").update({status:"archived"}).eq("id",product.id);
-        if (archiveError) throw new Error("The product has purchase history and could not be deleted. Archiving also failed: " + archiveError.message);
-        if (editingProduct?.id === product.id) clearForm();
-        await loadProducts();
-        alert("Product archived successfully.\n\nIt has purchase history, so it was hidden from the public catalogue instead of being permanently deleted.\n\nPurchase records and uploaded files have been preserved.");
-        return;
-      }
-      throw error;
-    }
-
-    const files = [
-      {bucket:"map-previews",path:previewPathFromUrl(product.preview_image_url)},
-      {bucket:"pdf-maps",path:product.pdf_file_path},
-      {bucket:"gis-datasets",path:product.gis_file_path}
-    ].filter(file => file.path);
-
-    let cleanupFailed = false;
-    for (const file of files) {
-      try { await removeFile(file.bucket,file.path); }
-      catch(cleanupError) { cleanupFailed = true; console.error("File cleanup failed:",cleanupError); }
-    }
-
-    if (editingProduct?.id === product.id) clearForm();
-    await loadProducts();
-
-    alert(cleanupFailed
-      ? "Product record deleted, but one or more storage files could not be removed. Check Supabase Storage."
-      : "Product deleted successfully.");
-  } catch(error) {
-    alert("Could not delete or archive product: " + error.message);
-  }
-}
-
-async function loadProducts() {
-  const list = $("productsList");
-  list.textContent = "Loading products...";
-  const {data,error} = await db.from("products").select("*").order("created_at",{ascending:false});
-
-  if (error) {
-    list.textContent = "Could not load products: " + error.message;
-    return;
-  }
-  if (!data || data.length === 0) {
-    list.textContent = "No products have been added yet.";
-    return;
-  }
-
-  list.replaceChildren();
-  data.forEach(product => {
-    const item = document.createElement("div");
-    item.className = "product";
-    const heading = document.createElement("strong");
-    heading.textContent = product.title;
-    const tag = document.createElement("span");
-    tag.className = "tag tag-" + (product.status || "draft");
-    tag.textContent = product.status || "draft";
-    const details = document.createElement("p");
-    details.textContent = product.category + " | " + product.area +
-      " | PDF: ₹" + (product.pdf_price ?? "Not set") +
-      " | GIS: ₹" + (product.gis_price ?? "Not set") +
-      " | Bundle: ₹" + (product.bundle_price ?? "Not set");
-
-    const editButton = document.createElement("button");
-    editButton.textContent = "Edit";
-    editButton.addEventListener("click",() => startEditing(product));
-
-    const deleteButton = document.createElement("button");
-    deleteButton.textContent = "Delete / Archive";
-    deleteButton.className = "danger";
-    deleteButton.addEventListener("click",() => deleteProduct(product));
-
-    item.append(heading,tag,details);
-
-    if (product.preview_image_url) {
-      const image = document.createElement("img");
-      image.className = "product-preview";
-      image.src = product.preview_image_url;
-      image.alt = "Map preview";
-      item.appendChild(image);
-    }
-
-    item.append(editButton,deleteButton);
-    list.appendChild(item);
-  });
-}
-
 $("refreshBtn").addEventListener("click",loadProducts);
-
-/* START DASHBOARD */
+function updateOverview(){
+ $("overviewProducts").textContent=allProducts.length;$("overviewPublished").textContent=allProducts.filter(p=>p.status==="published").length;
+ $("overviewOrders").textContent=allOrders.length;$("overviewPending").textContent=allOrders.filter(o=>o.status==="pending").length;$("overviewPaid").textContent=allOrders.filter(o=>o.status==="paid").length;
+ $("overviewEnquiries").textContent=allEnquiries.length;$("overviewNewEnquiries").textContent=allEnquiries.filter(x=>!x.status||x.status==="new").length;$("overviewCompleted").textContent=allEnquiries.filter(x=>x.status==="completed").length;
+}
+$("overviewRefreshBtn").addEventListener("click",async()=>{const b=$("overviewRefreshBtn");b.disabled=true;await Promise.all([loadProducts(),loadEnquiries(),loadOrders()]);b.disabled=false;});
 checkSession();
 </script>
 </body>
