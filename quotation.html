@@ -18,6 +18,7 @@
   --border:#294158;
   --green:#35d69a;
   --red:#ff7272;
+  --yellow:#ffd27a;
 }
 
 *{box-sizing:border-box}
@@ -106,9 +107,14 @@ h1{font-size:30px;margin-bottom:8px}
 }
 
 .validity{
-  color:#ffd27a;
+  color:var(--yellow);
   font-size:14px;
   line-height:1.6;
+}
+
+.validity.expired{
+  color:var(--red);
+  font-weight:800;
 }
 
 .actions{
@@ -170,7 +176,13 @@ button:disabled{
 
 .status.accepted{color:var(--green)}
 .status.rejected{color:var(--red)}
-.status.pending{color:#ffd27a}
+.status.pending{color:var(--yellow)}
+
+.status.expired{
+  color:var(--red);
+  background:rgba(255,114,114,.08);
+  border-color:rgba(255,114,114,.4);
+}
 
 .empty{
   padding:30px 15px;
@@ -228,7 +240,7 @@ footer{
   <p class="subtitle">
     Please log in to your Get Your Map account to view this quotation.
   </p>
-  <a href="account.html" style="color:var(--cyan)">
+  <a id="loginLink" href="account.html" style="color:var(--cyan)">
     Go to My Account →
   </a>
 </section>
@@ -316,6 +328,8 @@ const responseStatus=document.getElementById("responseStatus");
 
 const acceptButton=document.getElementById("acceptButton");
 const rejectButton=document.getElementById("rejectButton");
+const decisionSection=document.getElementById("decisionSection");
+const quotationValidity=document.getElementById("quotationValidity");
 
 const requestId=new URLSearchParams(window.location.search).get("id");
 
@@ -324,22 +338,68 @@ let currentSession=null;
 let submitting=false;
 
 
+/* FORMAT DATE */
+
 function formatDate(value){
 
   if(!value) return "Not specified";
 
-  const date=new Date(value);
+  // Date-only values are parsed as UTC to avoid timezone date shifts.
+  const date=new Date(value.length===10 ? value+"T00:00:00Z" : value);
 
   if(Number.isNaN(date.getTime())) return "Not specified";
 
   return date.toLocaleDateString("en-IN",{
     day:"numeric",
     month:"long",
-    year:"numeric"
+    year:"numeric",
+    timeZone:"UTC"
   });
 
 }
 
+
+/* GET TODAY'S DATE IN INDIA */
+
+function getIndiaDate(){
+
+  const parts=new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Asia/Kolkata",
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).formatToParts(new Date());
+
+  const values={};
+
+  parts.forEach(part=>{
+    values[part.type]=part.value;
+  });
+
+  return `${values.year}-${values.month}-${values.day}`;
+
+}
+
+
+/* CHECK QUOTATION EXPIRY */
+
+function isQuotationExpired(item){
+
+  if(!item.quotation_valid_until) return false;
+
+  const validityDate=String(item.quotation_valid_until).slice(0,10);
+
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(validityDate)){
+    return false;
+  }
+
+  // The quotation remains valid throughout its expiry date in India.
+  return validityDate < getIndiaDate();
+
+}
+
+
+/* ADD PROJECT DETAIL */
 
 function addDetail(label,value){
 
@@ -367,6 +427,8 @@ function addDetail(label,value){
 }
 
 
+/* SHOW ERROR */
+
 function showError(message){
 
   loadingPanel.classList.add("hidden");
@@ -379,6 +441,20 @@ function showError(message){
 }
 
 
+/* HIDE DECISION BUTTONS */
+
+function hideDecisionSection(){
+
+  decisionSection.classList.add("hidden");
+
+  acceptButton.disabled=true;
+  rejectButton.disabled=true;
+
+}
+
+
+/* SHOW RESPONSE STATUS */
+
 function showResponseStatus(response){
 
   responseStatus.classList.remove("hidden");
@@ -389,28 +465,65 @@ function showResponseStatus(response){
   if(decision==="accepted"){
 
     responseStatus.classList.add("accepted");
-    responseStatus.textContent="✓ You have accepted this quotation.";
 
-    document.getElementById("decisionSection").classList.add("hidden");
+    responseStatus.textContent=
+      "✓ You have accepted this quotation.";
+
+    hideDecisionSection();
 
   }else if(decision==="rejected"){
 
     responseStatus.classList.add("rejected");
-    responseStatus.textContent="✕ You have rejected this quotation.";
 
-    document.getElementById("decisionSection").classList.add("hidden");
+    responseStatus.textContent=
+      "✕ You have rejected this quotation.";
+
+    hideDecisionSection();
 
   }else{
 
     responseStatus.classList.add("pending");
-    responseStatus.textContent="Awaiting your response. Please review the quotation and choose Accept or Reject.";
 
-    document.getElementById("decisionSection").classList.remove("hidden");
+    responseStatus.textContent=
+      "Awaiting your response. Please review the quotation and choose Accept or Reject.";
+
+    decisionSection.classList.remove("hidden");
+
+    acceptButton.disabled=false;
+    rejectButton.disabled=false;
 
   }
 
 }
 
+
+/* SHOW EXPIRED QUOTATION */
+
+function showExpiredQuotation(){
+
+  responseStatus.classList.remove("hidden");
+  responseStatus.className="status expired";
+
+  responseStatus.textContent=
+    "Quotation Expired. This quotation has expired. Please contact us for a revised quotation.";
+
+  quotationValidity.classList.add("expired");
+
+  quotationValidity.textContent=
+    "Quotation expired on: "+
+    formatDate(currentQuotation.quotation_valid_until);
+
+  hideDecisionSection();
+
+  responseMessage.className="message error";
+
+  responseMessage.textContent=
+    "You can no longer accept or reject this quotation. Please contact Get Your Map to request a revised quotation.";
+
+}
+
+
+/* DISPLAY QUOTATION */
 
 function displayQuotation(item){
 
@@ -421,6 +534,11 @@ function displayQuotation(item){
   quotationPanel.classList.remove("hidden");
 
   projectDetails.innerHTML="";
+
+  responseMessage.textContent="";
+  responseMessage.className="message";
+
+  quotationValidity.classList.remove("expired");
 
   addDetail("Project / Study Area",item.study_area);
   addDetail("Customer Name",item.customer_name);
@@ -438,7 +556,7 @@ function displayQuotation(item){
       ? (item.quotation_currency || "INR")+" "+amount.toLocaleString("en-IN")
       : "Amount not specified";
 
-  document.getElementById("quotationValidity").textContent=
+  quotationValidity.textContent=
     "Quotation valid until: "+formatDate(item.quotation_valid_until);
 
   const notes=item.quotation_details || "";
@@ -450,26 +568,54 @@ function displayQuotation(item){
     !notes
   );
 
-  showResponseStatus(item.customer_response);
+  const decision=(item.customer_response || "awaiting_response").toLowerCase();
 
-  if(item.quotation_status!=="sent"){
+  // Existing accepted/rejected decisions always remain visible.
+  if(decision==="accepted" || decision==="rejected"){
 
-    document.getElementById("decisionSection").classList.add("hidden");
-
-    responseStatus.classList.remove("hidden");
-    responseStatus.className="status pending";
-    responseStatus.textContent="This quotation is not currently available for a response.";
+    showResponseStatus(decision);
+    return;
 
   }
 
+  // Only sent quotations can receive a customer decision.
+  if(item.quotation_status!=="sent"){
+
+    hideDecisionSection();
+
+    responseStatus.classList.remove("hidden");
+    responseStatus.className="status pending";
+
+    responseStatus.textContent=
+      "This quotation is not currently available for a response.";
+
+    return;
+
+  }
+
+  // Check expiry before displaying response buttons.
+  if(isQuotationExpired(item)){
+
+    showExpiredQuotation();
+    return;
+
+  }
+
+  showResponseStatus(decision);
+
 }
 
+
+/* LOAD CUSTOMER QUOTATION */
 
 async function loadQuotation(){
 
   if(!requestId){
 
-    showError("No quotation ID was provided. Please open the quotation from your account.");
+    showError(
+      "No quotation ID was provided. Please open the quotation from your account."
+    );
+
     return;
 
   }
@@ -490,6 +636,11 @@ async function loadQuotation(){
 
     loadingPanel.classList.add("hidden");
     loginPanel.classList.remove("hidden");
+
+    document.getElementById("loginLink").href=
+      "account.html?redirect="+
+      encodeURIComponent("quotation.html?id="+requestId);
+
     return;
 
   }
@@ -508,8 +659,10 @@ async function loadQuotation(){
       if(error.context && typeof error.context.json==="function"){
 
         try{
+
           const result=await error.context.json();
           message=result.error || message;
+
         }catch(_){}
 
       }
@@ -520,7 +673,9 @@ async function loadQuotation(){
 
     if(!data || !data.success){
 
-      throw new Error(data?.error || "Could not retrieve your quotation.");
+      throw new Error(
+        data?.error || "Could not retrieve your quotation."
+      );
 
     }
 
@@ -530,7 +685,10 @@ async function loadQuotation(){
 
     if(!item){
 
-      showError("This quotation was not found in your account. Please log in using the email address that received the quotation.");
+      showError(
+        "This quotation was not found in your account. Please log in using the email address that received the quotation."
+      );
+
       return;
 
     }
@@ -546,11 +704,32 @@ async function loadQuotation(){
 }
 
 
-// SUBMIT CUSTOMER DECISION
+/* SUBMIT CUSTOMER DECISION */
 
 async function submitDecision(decision){
 
   if(!currentSession || !currentQuotation || submitting) return;
+
+  // Do not allow a decision if quotation is not sent.
+  if(currentQuotation.quotation_status!=="sent") return;
+
+  // Client-side expiry check. Server also independently validates expiry.
+  if(isQuotationExpired(currentQuotation)){
+
+    showExpiredQuotation();
+    return;
+
+  }
+
+  const existingResponse=
+    (currentQuotation.customer_response || "awaiting_response").toLowerCase();
+
+  if(existingResponse!=="awaiting_response"){
+
+    showResponseStatus(existingResponse);
+    return;
+
+  }
 
   const confirmed=window.confirm(
     decision==="accepted"
@@ -587,8 +766,10 @@ async function submitDecision(decision){
       if(error.context && typeof error.context.json==="function"){
 
         try{
+
           const result=await error.context.json();
           message=result.error || message;
+
         }catch(_){}
 
       }
@@ -599,12 +780,16 @@ async function submitDecision(decision){
 
     if(!data || !data.success){
 
-      throw new Error(data?.error || "Your response could not be saved.");
+      throw new Error(
+        data?.error || "Your response could not be saved."
+      );
 
     }
 
     currentQuotation.customer_response=decision;
-    currentQuotation.customer_response_at=new Date().toISOString();
+
+    currentQuotation.customer_response_at=
+      data.responseAt || new Date().toISOString();
 
     showResponseStatus(decision);
 
@@ -620,8 +805,35 @@ async function submitDecision(decision){
     responseMessage.className="message error";
     responseMessage.textContent=error.message;
 
-    acceptButton.disabled=false;
-    rejectButton.disabled=false;
+    // Reload server state after a failed submission.
+    try{
+
+      const {data}=await supabaseClient.functions.invoke(
+        "get-customer-quotations",
+        {body:{}}
+      );
+
+      const latest=(data?.quotations || []).find(
+        q=>q.id===requestId
+      );
+
+      if(latest){
+
+        displayQuotation(latest);
+
+      }else{
+
+        acceptButton.disabled=false;
+        rejectButton.disabled=false;
+
+      }
+
+    }catch(_){
+
+      acceptButton.disabled=false;
+      rejectButton.disabled=false;
+
+    }
 
   }finally{
 
@@ -632,6 +844,8 @@ async function submitDecision(decision){
 }
 
 
+/* BUTTON EVENTS */
+
 acceptButton.addEventListener("click",()=>{
   submitDecision("accepted");
 });
@@ -641,15 +855,19 @@ rejectButton.addEventListener("click",()=>{
 });
 
 
-// INITIALIZE
+/* INITIALIZE */
 
 loadQuotation();
+
+
+/* AUTHENTICATION CHANGES */
 
 supabaseClient.auth.onAuthStateChange((event,session)=>{
 
   if(event==="SIGNED_OUT"){
 
     currentSession=null;
+
     quotationPanel.classList.add("hidden");
     loginPanel.classList.remove("hidden");
 
