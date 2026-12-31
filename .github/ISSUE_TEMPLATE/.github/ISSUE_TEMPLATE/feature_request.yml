@@ -1,0 +1,50 @@
+
+name: Feature Request
+description: Suggest a new feature or improvement for Get Your Map.
+title: "[FEATURE]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We welcome ideas that improve scientific mapping, GIS and Earth Intelligence.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this feature solve?
+      description: Explain the current limitation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Describe your proposed feature
+      description: Explain how the feature should work.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feature category
+      options:
+        - Earth Explorer
+        - GIS and Spatial Analysis
+        - Satellite Imagery
+        - Geological Mapping
+        - Geomorphological Mapping
+        - Topographic and Contour Mapping
+        - Customer Marketplace
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: Include examples, references or screenshots.
+    validations:
+      required: false
